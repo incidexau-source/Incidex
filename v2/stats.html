@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistics · Incidex</title>
+<meta name="description" content="Statistics on documented hate crimes against LGBTIQ+ Australians.">
+<link rel="icon" type="image/png" href="https://i.imgur.com/ADGaqk0.png">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+  .year-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 160px;
+    padding: 8px 0;
+    overflow-x: auto;
+  }
+  .year-bars .yb {
+    flex: 1 1 18px;
+    min-width: 18px;
+    background: var(--accent);
+    border-radius: 3px 3px 0 0;
+    position: relative;
+    opacity: 0.9;
+  }
+  .year-bars .yb:hover { opacity: 1; }
+  .year-bars .yb .tip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--fg);
+    color: var(--bg);
+    padding: 3px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.1s;
+    margin-bottom: 4px;
+  }
+  .year-bars .yb:hover .tip { opacity: 1; }
+  .year-axis {
+    display: flex;
+    gap: 3px;
+    font-size: 10px;
+    color: var(--fg-soft);
+    margin-top: 4px;
+  }
+  .year-axis span {
+    flex: 1 1 18px;
+    min-width: 18px;
+    text-align: center;
+  }
+  .note {
+    font-size: 12px;
+    color: var(--fg-soft);
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="map.html">Incide<span>x</span></a>
+  <div class="nav-links">
+    <a href="map.html">Map</a>
+    <a href="stats.html" class="active">Statistics</a>
+    <a href="about.html">About</a>
+  </div>
+</nav>
+
+<main class="page">
+  <h1>Statistics</h1>
+  <p class="lead" id="lead">Loading data…</p>
+
+  <div class="stat-grid" id="totals"></div>
+
+  <h2>By year</h2>
+  <div class="card">
+    <div class="year-bars" id="year-bars"></div>
+    <div class="year-axis" id="year-axis"></div>
+    <p class="note">Each bar is the count of documented incidents for that calendar year. Earlier years are typically under-counted; many pre-2000 cases were only re-documented through the NSW Special Commission of Inquiry.</p>
+  </div>
+
+  <div class="two-col" style="margin-top:16px">
+    <div class="card">
+      <h2 style="margin-top:0">By state</h2>
+      <div id="by-state"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">By severity</h2>
+      <div id="by-severity"></div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:16px">
+    <div class="card">
+      <h2 style="margin-top:0">By incident type</h2>
+      <div id="by-type"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">By identity targeted</h2>
+      <div id="by-identity"></div>
+    </div>
+  </div>
+
+  <h2>Thematic patterns</h2>
+  <div class="card">
+    <p class="note" style="margin:0 0 12px">Context tags describe how the incident happened. A single incident can carry several — a Grindr lure attack in a park with multiple attackers wears three. Ranked by frequency across all documented incidents.</p>
+    <div id="by-context"></div>
+  </div>
+
+  <h2>Patterns over time</h2>
+  <div class="card">
+    <p class="note" style="margin:0 0 12px">How dominant patterns have moved decade-to-decade. Shows the share of incidents in each decade that carry the pattern.</p>
+    <div id="pattern-decade"></div>
+  </div>
+
+  <p class="note" style="margin-top:24px">
+    This page reads directly from <code>data/incidents.csv</code>. See the <a href="about.html">About</a> page for methodology and editorial principles.
+  </p>
+</main>
+
+<footer class="footer">
+  <span>Incidex · documenting LGBTIQ+ hate crimes in Australia</span>
+  <span><a href="about.html">About</a> · <a href="map.html">Map</a></span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script>
+  const CONTEXT_LABEL = {
+    dating_app_lure: "Dating-app lure",
+    beat_or_cruising_area: "Beat / cruising area",
+    venue_or_bar: "LGBTIQ venue",
+    street_public: "Street / public",
+    home_invasion: "Home invasion",
+    gang_or_group: "Gang / group attack",
+    weapon_involved: "Weapon involved",
+    coward_punch: "Coward punch",
+    religious_extremism: "Religious extremism",
+    far_right: "Far right",
+    drag_event_target: "Drag event target",
+    pride_symbol_vandalism: "Pride symbol vandalism",
+    school_or_youth: "School / youth",
+    online_harassment: "Online harassment",
+    police_conduct: "Police conduct",
+    cold_case_historic: "Cold case / historic",
+  };
+  const TYPE_LABEL = {
+    murder: "Murder", assault: "Assault", threat: "Threat",
+    harassment: "Harassment", hate_speech: "Hate speech",
+    vandalism: "Vandalism", conversion_practice: "Conversion practice",
+  };
+  const IDENTITY_LABEL = {
+    gay_man: "Gay man", lesbian: "Lesbian", bisexual: "Bisexual",
+    trans_woman: "Trans woman", trans_man: "Trans man",
+    non_binary: "Non-binary", intersex: "Intersex",
+    lgbtiq_general: "LGBTIQ (general)", unknown: "Unknown",
+  };
+  const STATE_MATCH = [
+    ["NSW", /\b(nsw|new south wales|sydney|newcastle|wollongong|parramatta)\b/i],
+    ["VIC", /\b(vic|victoria|melbourne|geelong|ballarat)\b/i],
+    ["QLD", /\b(qld|queensland|brisbane|gold coast|cairns|townsville)\b/i],
+    ["WA",  /\b(wa|western australia|perth|fremantle)\b/i],
+    ["SA",  /\b(sa|south australia|adelaide|peterborough)\b/i],
+    ["TAS", /\b(tas|tasmania|hobart|launceston|burnie)\b/i],
+    ["ACT", /\b(act|canberra)\b/i],
+    ["NT",  /\b(nt|northern territory|darwin|alice springs)\b/i],
+  ];
+
+  function stateOf(loc) {
+    for (const [s, rx] of STATE_MATCH) if (rx.test(loc || "")) return s;
+    return "Unknown";
+  }
+  function parseTags(s) { return (s || "").split(";").map(x => x.trim()).filter(Boolean); }
+  function escapeHtml(s) {
+    return (s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  }
+
+  function bars(container, data, labelMap, max) {
+    const peak = max ?? Math.max(...data.map(d => d[1]), 1);
+    container.innerHTML = data.map(([k, n]) => `
+      <div class="bar-row">
+        <span class="label">${escapeHtml(labelMap?.[k] || k)}</span>
+        <span class="track"><span class="fill" style="width:${(n / peak * 100).toFixed(1)}%"></span></span>
+        <span class="n">${n.toLocaleString()}</span>
+      </div>
+    `).join("");
+  }
+
+  async function load() {
+    const res = await fetch("data/incidents.csv");
+    const text = await res.text();
+    const rows = Papa.parse(text, { header: true, skipEmptyLines: true }).data;
+
+    document.getElementById("lead").textContent =
+      `${rows.length.toLocaleString()} documented incidents.`;
+
+    const sevCount = { critical: 0, high: 0, medium: 0, low: 0 };
+    const typeCount = {}, idCount = {}, stateCount = {}, ctxCount = {};
+    const yearCount = {};
+    const decadeContextCount = {}; // { "2020s": { tag: n, _total: n } }
+    let yMin = 9999, yMax = 0;
+
+    for (const r of rows) {
+      if (r.severity in sevCount) sevCount[r.severity]++;
+      typeCount[r.incident_type] = (typeCount[r.incident_type] || 0) + 1;
+      idCount[r.target_identity] = (idCount[r.target_identity] || 0) + 1;
+      const s = stateOf(r.location);
+      stateCount[s] = (stateCount[s] || 0) + 1;
+      const tags = parseTags(r.context_tags);
+      for (const t of tags) ctxCount[t] = (ctxCount[t] || 0) + 1;
+      const y = Number((r.date || "").slice(0, 4));
+      if (y) {
+        yearCount[y] = (yearCount[y] || 0) + 1;
+        yMin = Math.min(yMin, y); yMax = Math.max(yMax, y);
+        const decade = `${Math.floor(y / 10) * 10}s`;
+        const slot = decadeContextCount[decade] ||= { _total: 0 };
+        slot._total++;
+        for (const t of tags) slot[t] = (slot[t] || 0) + 1;
+      }
+    }
+
+    document.getElementById("totals").innerHTML = `
+      <div class="stat"><div class="n">${rows.length}</div><div class="l">Total incidents</div></div>
+      <div class="stat"><div class="n sev-critical">${sevCount.critical}</div><div class="l">Critical</div></div>
+      <div class="stat"><div class="n sev-high">${sevCount.high}</div><div class="l">High severity</div></div>
+      <div class="stat"><div class="n sev-medium">${sevCount.medium}</div><div class="l">Medium severity</div></div>
+      <div class="stat"><div class="n sev-low">${sevCount.low}</div><div class="l">Low severity</div></div>
+    `;
+
+    const years = [];
+    for (let y = yMin; y <= yMax; y++) years.push(y);
+    const peak = Math.max(...Object.values(yearCount), 1);
+    document.getElementById("year-bars").innerHTML = years.map(y => `
+      <div class="yb" style="height:${((yearCount[y] || 0) / peak * 100).toFixed(1)}%">
+        <span class="tip">${y}: ${yearCount[y] || 0}</span>
+      </div>
+    `).join("");
+    document.getElementById("year-axis").innerHTML = years.map(y =>
+      `<span>${y % 5 === 0 ? y : ""}</span>`
+    ).join("");
+
+    const stateOrder = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT", "Unknown"];
+    bars(document.getElementById("by-state"),
+         stateOrder.filter(s => stateCount[s]).map(s => [s, stateCount[s]]));
+    bars(document.getElementById("by-severity"),
+         [["critical", sevCount.critical], ["high", sevCount.high], ["medium", sevCount.medium], ["low", sevCount.low]],
+         { critical: "Critical", high: "High", medium: "Medium", low: "Low" });
+    bars(document.getElementById("by-type"),
+         Object.entries(typeCount).sort((a, b) => b[1] - a[1]), TYPE_LABEL);
+    bars(document.getElementById("by-identity"),
+         Object.entries(idCount).sort((a, b) => b[1] - a[1]), IDENTITY_LABEL);
+    bars(document.getElementById("by-context"),
+         Object.entries(ctxCount).sort((a, b) => b[1] - a[1]), CONTEXT_LABEL);
+
+    // Patterns by decade — top 5 tags, show % share per decade
+    const topTags = Object.entries(ctxCount).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]);
+    const decades = Object.keys(decadeContextCount).sort();
+    const container = document.getElementById("pattern-decade");
+    if (!decades.length) { container.innerHTML = "<p class='note'>Not enough data.</p>"; }
+    else {
+      let html = `<div style="overflow-x:auto"><table style="width:100%; border-collapse:collapse; font-size:13px">
+        <thead><tr style="color:var(--fg-muted); text-align:left; border-bottom:1px solid var(--border)">
+          <th style="padding:6px 8px">Pattern</th>
+          ${decades.map(d => `<th style="padding:6px 8px; text-align:right">${d}</th>`).join("")}
+        </tr></thead><tbody>`;
+      for (const tag of topTags) {
+        html += `<tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px">${CONTEXT_LABEL[tag] || tag}</td>`;
+        for (const d of decades) {
+          const slot = decadeContextCount[d];
+          const n = slot[tag] || 0;
+          const pct = slot._total ? Math.round(n / slot._total * 100) : 0;
+          html += `<td style="padding:6px 8px; text-align:right; font-variant-numeric:tabular-nums">${n ? `${pct}% <span style='color:var(--fg-soft)'>(${n})</span>` : "—"}</td>`;
+        }
+        html += "</tr>";
+      }
+      html += "</tbody></table></div>";
+      container.innerHTML = html;
+    }
+  }
+
+  load().catch(err => {
+    document.getElementById("lead").textContent = "Failed to load data: " + err.message;
+    console.error(err);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+# Incidex v2
+
+The clean-slate rewrite. Three pages, one CSV, one extractor. No cron jobs.
+
+## Structure
+
+```
+v2/
+  map.html         # the map — primary page
+  stats.html       # statistics and thematic patterns
+  about.html       # methodology, schema, reporting
+  styles.css       # shared styles (light + dark)
+  data/
+    incidents.csv  # single source of truth
+  scripts/
+    migrate.py     # one-shot: v1 CSV -> v2 CSV
+    add.py         # add one incident from a news URL
+  SCHEMA.md        # the full field / enum reference
+  README.md        # this file
+```
+
+## Local preview
+
+The pages are static. Serve the repo root and visit `/v2/`:
+
+```
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000/v2/map.html>.
+
+## Deploying
+
+Vercel serves `/v2` alongside the current live site: visit
+`https://incidex.au/v2` when the branch is deployed. The old site at `/`
+keeps working unchanged. Flip the root to v2 by updating `vercel.json`'s
+`/` rewrite to point at `/v2/map.html` when you're ready.
+
+## Adding an incident
+
+```
+export GOOGLE_API_KEY=...
+pip install google-genai requests trafilatura
+python3 v2/scripts/add.py https://www.abc.net.au/news/.../...
+```
+
+The script fetches the article, asks Gemini to extract structured fields,
+geocodes with Nominatim, prints the proposed row, and appends on confirm.
+
+## Re-migrating
+
+After schema changes, re-run the migration to rebuild the CSV from the
+v1 dataset:
+
+```
+python3 v2/scripts/migrate.py
+```
+
+This rebuilds `v2/data/incidents.csv` from `data/incidents_in_progress.csv`.
+Manual edits to `v2/data/incidents.csv` are preserved between migrations
+only if you commit them to v1 first — the migration is a rebuild, not a
+merge.

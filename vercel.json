@@ -4,16 +4,36 @@
   "installCommand": null,
   "rewrites": [
     {
+      "source": "/v2",
+      "destination": "/v2/map.html"
+    },
+    {
+      "source": "/v2/",
+      "destination": "/v2/map.html"
+    },
+    {
+      "source": "/v2/map",
+      "destination": "/v2/map.html"
+    },
+    {
+      "source": "/v2/stats",
+      "destination": "/v2/stats.html"
+    },
+    {
+      "source": "/v2/about",
+      "destination": "/v2/about.html"
+    },
+    {
       "source": "/",
-      "destination": "/visualizations/home.html"
+      "destination": "/visualizations/index.html"
     },
     {
       "source": "/home",
-      "destination": "/visualizations/home.html"
+      "destination": "/visualizations/index.html"
     },
     {
       "source": "/home.html",
-      "destination": "/visualizations/home.html"
+      "destination": "/visualizations/index.html"
     },
     {
       "source": "/map",
@@ -48,5 +68,3 @@
     }
   ]
 }
-
-
