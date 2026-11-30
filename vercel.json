@@ -32,6 +32,10 @@
       "destination": "/v2/legal_cases.html"
     },
     {
+      "source": "/v2/jurisdictions",
+      "destination": "/v2/jurisdictions.html"
+    },
+    {
       "source": "/",
       "destination": "/visualizations/index.html"
     },

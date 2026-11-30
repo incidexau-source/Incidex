@@ -136,6 +136,7 @@
     <div class="nav-links">
       <a href="map.html" class="active">Map</a>
       <a href="stats.html">Statistics</a>
+      <a href="jurisdictions.html">Jurisdictions</a>
       <a href="legal_cases.html">Legal cases</a>
       <a href="about.html">About</a>
     </div>
@@ -170,6 +171,9 @@
 
       <h3>Severity</h3>
       <div class="chips" id="f-severity"></div>
+
+      <h3>Outcome</h3>
+      <div class="chips" id="f-status"></div>
 
       <h3>Legend</h3>
       <div class="legend">
@@ -234,6 +238,24 @@
     non_binary: "Non-binary", intersex: "Intersex",
     lgbtiq_general: "LGBTIQ (general)", unknown: "Unknown",
   };
+  const STATUS_LABEL = {
+    convicted: "Convicted",
+    charged: "Charged",
+    arrested: "Arrested",
+    no_conviction: "No conviction",
+    no_arrest: "No arrest",
+    unresolved_historic: "Unresolved (historic)",
+    unknown: "Status unknown",
+  };
+  const STATUS_COLOUR = {
+    convicted: "#16a34a",      // green
+    charged: "#0284c7",        // blue
+    arrested: "#d97706",       // amber
+    no_conviction: "#b42318",  // red
+    no_arrest: "#6b7280",      // grey
+    unresolved_historic: "#7c3aed", // purple
+    unknown: "#9ca3af",        // muted grey
+  };
 
   const map = L.map("map", {
     minZoom: 3,
@@ -267,6 +289,7 @@
     identity: new Set(),
     context: new Set(),
     severity: new Set(),
+    status: new Set(),
   };
 
   function parseTags(s) { return (s || "").split(";").map(x => x.trim()).filter(Boolean); }
@@ -278,6 +301,7 @@
     if (state.type.size && !state.type.has(r.incident_type)) return false;
     if (state.identity.size && !state.identity.has(r.target_identity)) return false;
     if (state.severity.size && !state.severity.has(r.severity)) return false;
+    if (state.status.size && !state.status.has(r.status)) return false;
     if (state.context.size) {
       const tags = parseTags(r.context_tags);
       for (const t of state.context) if (!tags.includes(t)) return false;
@@ -300,6 +324,11 @@
         <span>${IDENTITY_LABEL[r.target_identity] || r.target_identity}</span>
         <span>·</span>
         <span class="sev-${r.severity}"><b>${r.severity}</b></span>
+      </div>
+      <div style="margin:4px 0 12px; font-size:12px; display:flex; align-items:center; gap:6px; flex-wrap:wrap">
+        <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${STATUS_COLOUR[r.status] || STATUS_COLOUR.unknown}"></span>
+        <b style="color:${STATUS_COLOUR[r.status] || STATUS_COLOUR.unknown}">${STATUS_LABEL[r.status] || STATUS_LABEL.unknown}</b>
+        ${r.status_detail ? `<span style="color:var(--fg-muted)"> — ${escapeHtml(r.status_detail)}</span>` : ""}
       </div>
       ${r.summary ? `<p class="summary">${escapeHtml(r.summary)}</p>` : ""}
       ${tags ? `<div class="chips" style="margin-bottom:12px">${tags}</div>` : ""}
@@ -364,11 +393,13 @@
     all = parsed.data.filter(r => r.latitude && r.longitude);
 
     const typeCount = {}, idCount = {}, ctxCount = {}, sevCount = { critical: 0, high: 0, medium: 0, low: 0 };
+    const statusCount = {};
     let yMin = 9999, yMax = 0;
     for (const r of all) {
       typeCount[r.incident_type] = (typeCount[r.incident_type] || 0) + 1;
       idCount[r.target_identity] = (idCount[r.target_identity] || 0) + 1;
       if (r.severity in sevCount) sevCount[r.severity]++;
+      if (r.status) statusCount[r.status] = (statusCount[r.status] || 0) + 1;
       for (const t of parseTags(r.context_tags)) ctxCount[t] = (ctxCount[t] || 0) + 1;
       const y = Number((r.date || "").slice(0, 4));
       if (y) { yMin = Math.min(yMin, y); yMax = Math.max(yMax, y); }
@@ -382,6 +413,7 @@
     buildChips(document.getElementById("f-context"), ctxCount, CONTEXT_LABEL, "context");
     buildChips(document.getElementById("f-severity"), sevOrderedCount,
                { critical: "Critical", high: "High", medium: "Medium", low: "Low" }, "severity");
+    buildChips(document.getElementById("f-status"), statusCount, STATUS_LABEL, "status");
 
     const yMinEl = document.getElementById("year-min");
     const yMaxEl = document.getElementById("year-max");
@@ -402,7 +434,7 @@
     yMaxEl.addEventListener("input", syncYear);
 
     document.getElementById("clear").addEventListener("click", () => {
-      state.type.clear(); state.identity.clear(); state.context.clear(); state.severity.clear();
+      state.type.clear(); state.identity.clear(); state.context.clear(); state.severity.clear(); state.status.clear();
       yMinEl.value = yMin; yMaxEl.value = yMax; state.year = [yMin, yMax];
       lblMin.textContent = yMin; lblMax.textContent = yMax;
       document.querySelectorAll(".sidebar .chip.active").forEach(c => c.classList.remove("active"));
