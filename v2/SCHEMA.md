@@ -20,6 +20,9 @@ edits reviewed by a human.
 | `target_identity`| enum (single)     | yes      | See below                                           |
 | `context_tags`   | enum list, `;`-sep| no       | Zero-to-many. See below                             |
 | `severity`       | enum (single)     | yes      | See below                                           |
+| `status`         | enum (single)     | yes      | Outcome status (see below). Powers the accountability metrics on the stats page. |
+| `status_date`    | ISO date          | no       | When status was last confirmed. Defaults to `added_at` if blank. |
+| `status_detail`  | string            | no       | Free-text qualifier, e.g. `"2 years prison, 6 months non-parole"` or `"man charged, awaiting trial"`. |
 | `sources`        | URL list, `;`-sep | yes      | One or more trustworthy news / official sources     |
 | `added_at`       | ISO datetime      | yes      | When the row was committed to the dataset           |
 
@@ -75,6 +78,29 @@ They power the map's filter chips and the "patterns" section of the stats page.
 - `high` — serious injury or significant lasting harm
 - `medium` — minor injury, significant property damage, or credible threats
 - `low` — vandalism, hate speech, verbal abuse, minor property
+
+### `status` (single)
+
+Outcome of the matter at the point of our last check. A row's status can
+change over time as new reporting emerges; `status_date` records when the
+status was last confirmed.
+
+- `convicted` — perpetrator was convicted (plea or verdict). `status_detail`
+  should record the sentence where known.
+- `charged` — charges have been laid and the matter is before the courts, or
+  awaiting trial / sentencing.
+- `arrested` — arrest made but no charges laid yet (or charges not yet
+  reported).
+- `no_conviction` — charges dropped, acquittal, or no further action by
+  police. Covers cases where the matter was ventilated by authorities and
+  ended without a conviction.
+- `no_arrest` — reported publicly (and usually to police) but no arrest,
+  charge or suspect named at time of last check. The most common outcome.
+- `unresolved_historic` — pre-2000 case that was never resolved at the time.
+  Many of these have been re-examined by the NSW Parrabell review and the
+  Sackar Special Commission of Inquiry; use this status for those cases
+  unless a conviction has since been secured.
+- `unknown` — status cannot be determined from available reporting.
 
 ## Editorial scope — what counts as an incident
 

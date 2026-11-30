@@ -113,6 +113,33 @@
     </div>
   </div>
 
+  <h2>Accountability</h2>
+  <div class="card">
+    <p class="note" style="margin:0 0 12px">
+      What happened after the incident. Most Australian hate-crime reporting stops at
+      "police are investigating" — so where coverage doesn't name an arrest, charge or
+      conviction, the status is recorded as <strong>no arrest</strong>. Pre-2000 cases
+      with no resolution at the time are <strong>unresolved (historic)</strong>, many
+      re-examined through the Parrabell review and the Sackar Special Commission.
+    </p>
+    <div id="by-status"></div>
+    <p class="note" style="margin-top:14px">
+      <strong>Conviction rate:</strong>
+      <span id="conv-rate" style="color:var(--fg); font-weight:600">—</span>
+      of documented incidents resulted in a known conviction.
+      <span id="conv-rate-recent" style="color:var(--fg-muted)"></span>
+    </p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2 style="margin-top:0">Conviction rate by incident type</h2>
+    <p class="note" style="margin:0 0 12px">For each type of incident, the share that has
+      resulted in a known conviction. Historic and vandalism cases pull the average down
+      hardest — assault cases, where identifying the attacker is often easier, convict at
+      a markedly higher rate.</p>
+    <div id="conv-by-type"></div>
+  </div>
+
   <h2>Thematic patterns</h2>
   <div class="card">
     <p class="note" style="margin:0 0 12px">Context tags describe how the incident happened. A single incident can carry several — a Grindr lure attack in a park with multiple attackers wears three. Ranked by frequency across all documented incidents.</p>
@@ -166,6 +193,16 @@
     non_binary: "Non-binary", intersex: "Intersex",
     lgbtiq_general: "LGBTIQ (general)", unknown: "Unknown",
   };
+  const STATUS_LABEL = {
+    convicted: "Convicted",
+    charged: "Charged",
+    arrested: "Arrested",
+    no_conviction: "No conviction",
+    no_arrest: "No arrest",
+    unresolved_historic: "Unresolved (historic)",
+    unknown: "Status unknown",
+  };
+  const STATUS_ORDER = ["convicted", "charged", "arrested", "no_conviction", "no_arrest", "unresolved_historic", "unknown"];
   const STATE_MATCH = [
     ["NSW", /\b(nsw|new south wales|sydney|newcastle|wollongong|parramatta)\b/i],
     ["VIC", /\b(vic|victoria|melbourne|geelong|ballarat)\b/i],
@@ -207,14 +244,29 @@
 
     const sevCount = { critical: 0, high: 0, medium: 0, low: 0 };
     const typeCount = {}, idCount = {}, stateCount = {}, ctxCount = {};
+    const statusCount = {};
+    const convByType = {}; // type -> { total, convicted }
     const yearCount = {};
     const decadeContextCount = {}; // { "2020s": { tag: n, _total: n } }
     let yMin = 9999, yMax = 0;
+    let convictedCount = 0;
+    let convictedRecentCount = 0; // 2015+
+    let recentTotal = 0;
 
     for (const r of rows) {
       if (r.severity in sevCount) sevCount[r.severity]++;
       typeCount[r.incident_type] = (typeCount[r.incident_type] || 0) + 1;
       idCount[r.target_identity] = (idCount[r.target_identity] || 0) + 1;
+      if (r.status) statusCount[r.status] = (statusCount[r.status] || 0) + 1;
+
+      const t = r.incident_type;
+      convByType[t] ||= { total: 0, convicted: 0 };
+      convByType[t].total++;
+      if (r.status === "convicted") {
+        convByType[t].convicted++;
+        convictedCount++;
+      }
+
       const s = stateOf(r.location);
       stateCount[s] = (stateCount[s] || 0) + 1;
       const tags = parseTags(r.context_tags);
@@ -227,6 +279,10 @@
         const slot = decadeContextCount[decade] ||= { _total: 0 };
         slot._total++;
         for (const t of tags) slot[t] = (slot[t] || 0) + 1;
+        if (y >= 2015) {
+          recentTotal++;
+          if (r.status === "convicted") convictedRecentCount++;
+        }
       }
     }
 
@@ -262,6 +318,33 @@
          Object.entries(idCount).sort((a, b) => b[1] - a[1]), IDENTITY_LABEL);
     bars(document.getElementById("by-context"),
          Object.entries(ctxCount).sort((a, b) => b[1] - a[1]), CONTEXT_LABEL);
+
+    // Status breakdown
+    bars(document.getElementById("by-status"),
+         STATUS_ORDER.filter(s => statusCount[s]).map(s => [s, statusCount[s]]),
+         STATUS_LABEL);
+
+    const convPct = rows.length ? (convictedCount / rows.length * 100).toFixed(1) : "0";
+    document.getElementById("conv-rate").textContent = `${convictedCount} of ${rows.length} (${convPct}%)`;
+    if (recentTotal) {
+      const convRecentPct = (convictedRecentCount / recentTotal * 100).toFixed(1);
+      document.getElementById("conv-rate-recent").textContent =
+        ` Among 2015-and-later incidents, ${convictedRecentCount} of ${recentTotal} (${convRecentPct}%).`;
+    }
+
+    // Conviction rate by incident type
+    const convTypeRows = Object.entries(convByType)
+      .filter(([, v]) => v.total >= 2)
+      .map(([t, v]) => [t, v.convicted, v.total, v.convicted / v.total])
+      .sort((a, b) => b[3] - a[3]);
+    const peakRate = Math.max(...convTypeRows.map(r => r[3]), 0.01);
+    document.getElementById("conv-by-type").innerHTML = convTypeRows.map(([t, c, total, rate]) => `
+      <div class="bar-row">
+        <span class="label">${escapeHtml(TYPE_LABEL[t] || t)}</span>
+        <span class="track"><span class="fill" style="width:${(rate / peakRate * 100).toFixed(1)}%"></span></span>
+        <span class="n">${c}/${total} <span style="color:var(--fg-soft); font-weight:500">(${(rate*100).toFixed(0)}%)</span></span>
+      </div>
+    `).join("");
 
     // Patterns by decade — top 5 tags, show % share per decade
     const topTags = Object.entries(ctxCount).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]);
