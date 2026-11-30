@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About · Incidex</title>
+<meta name="description" content="About Incidex — what it is, how incidents are documented, and how to report one.">
+<link rel="icon" type="image/png" href="https://i.imgur.com/ADGaqk0.png">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .page p { max-width: 68ch; }
+  .page ul { max-width: 68ch; padding-left: 20px; }
+  .page li { margin: 4px 0; }
+  .schema-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 12px 0;
+  }
+  .schema-table th, .schema-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .schema-table th { color: var(--fg-muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .tagblock {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 6px 16px;
+    margin: 8px 0 16px;
+  }
+  .tagblock span { font-size: 13px; }
+  .tagblock code { font-size: 12px; color: var(--accent); }
+  details { margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="map.html">Incide<span>x</span></a>
+  <div class="nav-links">
+    <a href="map.html">Map</a>
+    <a href="stats.html">Statistics</a>
+    <a href="about.html" class="active">About</a>
+  </div>
+</nav>
+
+<main class="page">
+  <h1>About Incidex</h1>
+  <p class="lead">
+    Incidex is a public map of documented hate crimes against LGBTIQ+ people in
+    Australia. It exists to make patterns visible — where incidents happen,
+    who they target, and how they tend to unfold — so that journalists,
+    researchers, advocates and the community can see them together.
+  </p>
+
+  <h2>What's on the map</h2>
+  <p>
+    Every pin is one documented incident, placed at its known location.
+    Clicking a pin opens a short summary with the date, type of incident, who
+    was targeted, severity, and links to the news reporting or official
+    record it's drawn from.
+  </p>
+  <p>
+    The dataset includes incidents going back to the 1970s. Most pre-2000
+    entries are cold cases re-documented through the NSW Parrabell review and
+    the Special Commission of Inquiry (Sackar, 2023), which re-examined
+    unsolved suspected hate murders.
+  </p>
+
+  <h2>How an incident gets documented</h2>
+  <ul>
+    <li>At least one trustworthy source — mainstream media, court record, parliamentary report, verified community reporting outlet — has reported the incident.</li>
+    <li>One row per incident. Later charges, follow-ups and sentencing updates become additional sources on the existing row.</li>
+    <li>If the victim's identity is not stated by sources, it is recorded as <code>LGBTIQ (general)</code> or <code>unknown</code>. It is never inferred.</li>
+    <li>Context tags (religious extremism, far-right, dating-app lure and so on) are only applied when a named authority — police, court, or a journalist citing one — has made that attribution.</li>
+  </ul>
+
+  <h2>Schema</h2>
+  <p>
+    The whole site reads one CSV file, <code>data/incidents.csv</code>.
+    This is the schema it uses.
+  </p>
+
+  <table class="schema-table">
+    <thead><tr><th>Field</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>Stable slug, e.g. <code>2020-02-fitzroy-jacobs</code></td></tr>
+      <tr><td><code>title</code></td><td>One-line headline</td></tr>
+      <tr><td><code>date</code></td><td>Date of the incident (ISO)</td></tr>
+      <tr><td><code>location</code></td><td>Free-text, e.g. <em>Fitzroy Gardens, Melbourne, VIC</em></td></tr>
+      <tr><td><code>latitude</code>, <code>longitude</code></td><td>Geocoded</td></tr>
+      <tr><td><code>summary</code></td><td>2–3 sentences, plain prose</td></tr>
+      <tr><td><code>incident_type</code></td><td>Single value (below)</td></tr>
+      <tr><td><code>target_identity</code></td><td>Single value (below)</td></tr>
+      <tr><td><code>context_tags</code></td><td>Zero-to-many; semicolon-separated</td></tr>
+      <tr><td><code>severity</code></td><td>critical / high / medium / low</td></tr>
+      <tr><td><code>sources</code></td><td>One or more URLs; semicolon-separated</td></tr>
+      <tr><td><code>added_at</code></td><td>When the row was committed</td></tr>
+    </tbody>
+  </table>
+
+  <details open>
+    <summary>Incident types</summary>
+    <div class="tagblock">
+      <span><code>murder</code></span>
+      <span><code>assault</code></span>
+      <span><code>threat</code></span>
+      <span><code>harassment</code></span>
+      <span><code>hate_speech</code></span>
+      <span><code>vandalism</code></span>
+      <span><code>conversion_practice</code></span>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Target identities</summary>
+    <div class="tagblock">
+      <span><code>gay_man</code></span>
+      <span><code>lesbian</code></span>
+      <span><code>bisexual</code></span>
+      <span><code>trans_woman</code></span>
+      <span><code>trans_man</code></span>
+      <span><code>non_binary</code></span>
+      <span><code>intersex</code></span>
+      <span><code>lgbtiq_general</code></span>
+      <span><code>unknown</code></span>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Context tags</summary>
+    <div class="tagblock">
+      <span><code>dating_app_lure</code> — Grindr / Tinder / Scruff lure</span>
+      <span><code>beat_or_cruising_area</code> — park, beach, headland historically used as a beat</span>
+      <span><code>venue_or_bar</code> — LGBTIQ-serving venue</span>
+      <span><code>street_public</code> — public street with no venue / beat context</span>
+      <span><code>home_invasion</code> — in the victim's residence</span>
+      <span><code>gang_or_group</code> — multiple attackers</span>
+      <span><code>weapon_involved</code> — knife, bottle, firearm, machete</span>
+      <span><code>coward_punch</code> — one-punch / king-hit</span>
+      <span><code>religious_extremism</code> — IS-inspired / Islamist, named by authority</span>
+      <span><code>far_right</code> — neo-Nazi / white nationalist, named by authority</span>
+      <span><code>drag_event_target</code> — drag performer or drag event targeted</span>
+      <span><code>pride_symbol_vandalism</code> — rainbow crossing, flag, mural</span>
+      <span><code>school_or_youth</code> — perpetrator or victim school-aged, or setting is a school</span>
+      <span><code>online_harassment</code> — doxxing, co-ordinated social media abuse</span>
+      <span><code>police_conduct</code> — police bias or mishandling central to the story</span>
+      <span><code>cold_case_historic</code> — pre-2000, unsolved, or reopened by Parrabell / Sackar</span>
+    </div>
+  </details>
+
+  <h2>Reporting an incident</h2>
+  <p>
+    If you know of an incident that should be on the map, email
+    <a href="mailto:incidexau@gmail.com">incidexau@gmail.com</a> with a link
+    to the news reporting or official record and a one-line note on why it
+    matters. Submissions are reviewed by a human before publication.
+  </p>
+  <p>
+    Please don't send reports of incidents that haven't been documented by a
+    trustworthy source yet — the project's trust rests on being verifiable.
+  </p>
+
+  <h2>What this map isn't</h2>
+  <ul>
+    <li>It isn't a crisis service. If you're in danger, call 000.</li>
+    <li>It isn't a complete record. It can only show what has been documented.</li>
+    <li>It isn't a legal determination. Severity is an editorial estimate of harm, not a sentence.</li>
+  </ul>
+
+  <h2>Support</h2>
+  <ul>
+    <li><strong>QLife</strong> — 1800 184 527 (3pm–midnight, every day). Anonymous peer support for LGBTI people.</li>
+    <li><strong>Lifeline</strong> — 13 11 14 (24 hours).</li>
+    <li><strong>1800RESPECT</strong> — 1800 737 732. Family, domestic and sexual violence counselling.</li>
+  </ul>
+
+  <h2>Thanks</h2>
+  <p>
+    Built with Leaflet, OpenStreetMap and CARTO tiles. The dataset owes much
+    to work by ACON, the Parrabell review, and the NSW Special Commission of
+    Inquiry into LGBTIQ hate crimes 1970–2010. Any errors are Incidex's.
+  </p>
+</main>
+
+<footer class="footer">
+  <span>Incidex · documenting LGBTIQ+ hate crimes in Australia</span>
+  <span><a href="map.html">Map</a> · <a href="stats.html">Statistics</a></span>
+</footer>
+</body>
+</html>
