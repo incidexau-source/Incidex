@@ -76,16 +76,48 @@ They power the map's filter chips and the "patterns" section of the stats page.
 - `medium` — minor injury, significant property damage, or credible threats
 - `low` — vandalism, hate speech, verbal abuse, minor property
 
-## Editorial principles
+## Editorial scope — what counts as an incident
+
+An entry qualifies when **both** are true:
+
+1. **The conduct is criminal or physically threatening.** Bodily harm (or
+   attempt), threats of violence, arson, criminal damage to property, weapon
+   use, trespass, stalking, or a course of conduct amounting to criminal
+   harassment. Hate speech qualifies **only when charges are laid under
+   incitement or threatening-speech laws** — offensive opinion on its own
+   does not.
+2. **Anti-LGBTIQ hostility is evidenced.** Attributed by police, named in
+   court, or clearly conveyed by the perpetrator's conduct (slurs during
+   the act, targeting of pride symbols, lured via a queer dating app,
+   lured over the target's known identity).
+
+### Explicit exclusions
+
+- **Opinion by public figures** (councillors, MPs, commentators, columnists)
+  — however disagreeable — unless it becomes a criminal threat or incitement
+  that has actually been charged.
+- **Defamation of named individuals.** A civil wrong distinct from hate
+  crime, even when the content is anti-LGBTIQ. Belongs in a different
+  tracker.
+- **Discrimination complaints and civil vilification orders.** Significant
+  matters, but a separate category from the map; could live on a legal-cases
+  page later.
+- **Policy announcements, parliamentary debates, inquiries, reports.**
+  Context, not incidents.
+- **Overseas incidents involving Australians** (e.g. abuse of an Australian
+  athlete during an away match). Out of scope — Incidex is an Australian
+  map.
+
+### Editorial principles
 
 - An incident is documented when at least one trustworthy source (mainstream
   media, court record, parliamentary report, verified community reporting
   outlet) has reported it.
-- One row per incident. Related charges, follow-ups and sentencing updates are
-  additional sources on the same row, not new rows.
+- One row per incident. Related charges, follow-ups and sentencing updates
+  are additional sources on the same row, not new rows.
 - If identity is not stated by sources, use `lgbtiq_general` or `unknown`;
   never infer.
-- `context_tags` are factual descriptors of how the incident happened, drawn
-  from source reporting. Do not tag `religious_extremism` or `far_right`
-  unless a named authority (police, court, journalist with named source) has
-  made that attribution.
+- `context_tags` are factual descriptors of how the incident happened,
+  drawn from source reporting. Do not tag `religious_extremism` or
+  `far_right` unless a named authority (police, court, journalist with
+  named source) has made that attribution.
