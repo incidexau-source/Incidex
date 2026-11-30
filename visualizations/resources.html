@@ -1071,8 +1071,8 @@
     function initMap() {
       if (map) return;
       map = L.map("resources-map").setView([-25.2744, 133.7751], 4);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-        attribution: "&copy; OpenStreetMap &copy; CARTO"
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
       }).addTo(map);
       markersLayer = L.layerGroup().addTo(map);
     }
