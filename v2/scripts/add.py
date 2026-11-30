@@ -2,14 +2,18 @@
 
     python v2/scripts/add.py https://www.abc.net.au/news/.../...
 
-Steps: fetch article -> Gemini extracts structured JSON -> geocode location
+Steps: fetch article -> Claude extracts structured JSON -> geocode location
 with Nominatim -> print proposed row -> you approve -> append to CSV.
 
 Env:
-    GOOGLE_API_KEY   required (Gemini)
+    ANTHROPIC_API_KEY   required
 
 Dependencies:
-    pip install google-genai requests trafilatura
+    pip install anthropic requests trafilatura
+
+Model: claude-opus-5-5 (adaptive thinking). For much cheaper extraction,
+change MODEL to "claude-haiku-5-5"; cost drops ~40x with modest quality
+tradeoff.
 
 Keep it boring. No crons, no batches. One URL, one row.
 """
@@ -97,26 +101,34 @@ def fetch_article(url: str) -> tuple[str, str]:
     return text[:12000], page_title
 
 
-def gemini_extract(article_text: str) -> dict[str, Any]:
-    api_key = os.environ.get("GOOGLE_API_KEY")
-    if not api_key:
-        sys.exit("GOOGLE_API_KEY not set")
-    try:
-        from google import genai
-    except ImportError:
-        sys.exit("missing dependency: pip install google-genai")
+MODEL = "claude-opus-5-5"
 
-    client = genai.Client(api_key=api_key)
-    resp = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=EXTRACTION_PROMPT % article_text,
-    )
-    raw = (resp.text or "").strip()
-    raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.MULTILINE).strip()
+
+def claude_extract(article_text: str) -> dict[str, Any]:
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        sys.exit("ANTHROPIC_API_KEY not set")
     try:
-        return json.loads(raw)
+        import anthropic
+    except ImportError:
+        sys.exit("missing dependency: pip install anthropic")
+
+    client = anthropic.Anthropic()
+    resp = client.messages.create(
+        model=MODEL,
+        max_tokens=4096,
+        thinking={"type": "adaptive"},
+        messages=[{"role": "user", "content": EXTRACTION_PROMPT % article_text}],
+    )
+
+    text = next(
+        (block.text for block in resp.content if block.type == "text"),
+        "",
+    ).strip()
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.MULTILINE).strip()
+    try:
+        return json.loads(text)
     except json.JSONDecodeError as e:
-        sys.exit(f"model did not return JSON: {e}\n---\n{raw[:500]}")
+        sys.exit(f"model did not return JSON: {e}\n---\n{text[:500]}")
 
 
 def geocode(location: str) -> tuple[str, str]:
@@ -228,8 +240,8 @@ def main() -> None:
     print(f"[1/4] fetching article…")
     article_text, _ = fetch_article(args.url)
 
-    print(f"[2/4] extracting with Gemini…")
-    extracted = validate(gemini_extract(article_text))
+    print(f"[2/4] extracting with Claude ({MODEL})…")
+    extracted = validate(claude_extract(article_text))
 
     print(f"[3/4] geocoding {extracted['location']!r}…")
     lat, lon = geocode(extracted["location"])
