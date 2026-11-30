@@ -39,13 +39,16 @@ keeps working unchanged. Flip the root to v2 by updating `vercel.json`'s
 ## Adding an incident
 
 ```
-export GOOGLE_API_KEY=...
-pip install google-genai requests trafilatura
+export ANTHROPIC_API_KEY=...
+pip install anthropic requests trafilatura
 python3 v2/scripts/add.py https://www.abc.net.au/news/.../...
 ```
 
-The script fetches the article, asks Gemini to extract structured fields,
-geocodes with Nominatim, prints the proposed row, and appends on confirm.
+The script fetches the article, asks Claude (`claude-opus-5-5` with
+adaptive thinking) to extract structured fields, geocodes with Nominatim,
+prints the proposed row, and appends on confirm. For cheaper extraction,
+change `MODEL` in `scripts/add.py` to `"claude-haiku-5-5"` — ~40x cheaper
+with a modest quality tradeoff.
 
 ## Re-migrating
 

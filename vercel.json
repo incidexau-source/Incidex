@@ -24,6 +24,14 @@
       "destination": "/v2/about.html"
     },
     {
+      "source": "/v2/legal-cases",
+      "destination": "/v2/legal_cases.html"
+    },
+    {
+      "source": "/v2/legal_cases",
+      "destination": "/v2/legal_cases.html"
+    },
+    {
       "source": "/",
       "destination": "/visualizations/index.html"
     },

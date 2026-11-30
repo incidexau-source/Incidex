@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Legal cases · Incidex</title>
+<meta name="description" content="Civil legal cases related to anti-LGBTIQ conduct in Australia — vilification, defamation, and related rulings.">
+<link rel="icon" type="image/png" href="https://i.imgur.com/ADGaqk0.png">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .cases { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+  .case {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .case summary {
+    cursor: pointer;
+    list-style: none;
+    display: grid;
+    grid-template-columns: 110px 1fr auto;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .case summary::-webkit-details-marker { display: none; }
+  .case summary::before {
+    content: "▸";
+    color: var(--fg-soft);
+    display: inline-block;
+    transition: transform 0.15s;
+    position: absolute;
+    margin-left: -14px;
+  }
+  .case[open] summary::before { transform: rotate(90deg); }
+  .case .date {
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-muted);
+    font-size: 13px;
+  }
+  .case .title {
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .case .tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--fg-muted);
+    white-space: nowrap;
+    text-transform: lowercase;
+  }
+  .case .tag.vilification_civil { border-color: var(--sev-medium); color: var(--sev-medium); }
+  .case .tag.defamation         { border-color: var(--sev-high); color: var(--sev-high); }
+  .case .body {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 10px 12px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .case .body dt {
+    color: var(--fg-muted);
+    font-weight: 500;
+  }
+  .case .body dd { margin: 0; color: var(--fg); }
+  .case .body dd a { word-break: break-word; }
+  .lead-note {
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--fg-muted);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin: 16px 0 24px;
+  }
+  @media (max-width: 600px) {
+    .case summary { grid-template-columns: 1fr auto; }
+    .case summary .date { grid-column: 1 / -1; }
+    .case .body { grid-template-columns: 1fr; gap: 4px 0; }
+    .case .body dt { margin-top: 8px; }
+  }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="map.html">Incide<span>x</span></a>
+  <div class="nav-links">
+    <a href="map.html">Map</a>
+    <a href="stats.html">Statistics</a>
+    <a href="legal_cases.html" class="active">Legal cases</a>
+    <a href="about.html">About</a>
+  </div>
+</nav>
+
+<main class="page">
+  <h1>Legal cases</h1>
+  <p class="lead">
+    Civil legal proceedings in Australia that relate to anti-LGBTIQ conduct —
+    vilification findings, defamation actions, discrimination complaints and
+    related rulings.
+  </p>
+
+  <div class="lead-note">
+    These matters sit alongside the incidents on the map but under a separate
+    framework. They are civil or regulatory, not criminal, so they do not
+    appear as pins on the <a href="map.html">map</a>. Criminal convictions
+    under hate-speech or incitement laws (such as NSW section 93Z) stay with
+    the incidents dataset. See the <a href="about.html#what-counts">About
+    page</a> for the full scope rule.
+  </div>
+
+  <div class="cases" id="cases">
+    <p style="color:var(--fg-muted); font-size:13px">Loading…</p>
+  </div>
+
+  <p class="note" style="margin-top:32px; font-size:12px; color:var(--fg-soft)">
+    Dataset: <code>v2/data/legal_cases.csv</code>. Early days — this page is
+    small to start. Contributions by email to
+    <a href="mailto:incidexau@gmail.com">incidexau@gmail.com</a> with a case
+    name and a trustworthy source.
+  </p>
+</main>
+
+<footer class="footer">
+  <span>Incidex · documenting LGBTIQ+ hate crimes in Australia</span>
+  <span><a href="map.html">Map</a> · <a href="stats.html">Statistics</a> · <a href="about.html">About</a></span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script>
+  const CASE_TYPE_LABEL = {
+    vilification_civil: "Civil vilification",
+    defamation: "Defamation",
+    discrimination: "Discrimination",
+    other: "Other civil",
+  };
+  const IDENTITY_LABEL = {
+    gay_man: "Gay man", lesbian: "Lesbian", bisexual: "Bisexual",
+    trans_woman: "Trans woman", trans_man: "Trans man",
+    non_binary: "Non-binary", intersex: "Intersex",
+    lgbtiq_general: "LGBTIQ (general)", unknown: "Unknown",
+  };
+
+  function escapeHtml(s) {
+    return (s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  }
+  function hostOf(url) {
+    try { return new URL(url).hostname.replace("www.", ""); } catch { return url; }
+  }
+
+  async function load() {
+    const res = await fetch("data/legal_cases.csv");
+    const text = await res.text();
+    const rows = Papa.parse(text, { header: true, skipEmptyLines: true }).data;
+    rows.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+    const container = document.getElementById("cases");
+    if (!rows.length) {
+      container.innerHTML = `<p style="color:var(--fg-muted); font-size:13px">No cases recorded yet.</p>`;
+      return;
+    }
+
+    container.innerHTML = rows.map(r => {
+      const sources = (r.sources || "").split(";").map(s => s.trim()).filter(Boolean);
+      const typeLabel = CASE_TYPE_LABEL[r.case_type] || r.case_type;
+      const identity = IDENTITY_LABEL[r.target_identity] || r.target_identity;
+      return `
+        <details class="case">
+          <summary>
+            <span class="date">${r.date || ""}</span>
+            <span class="title">${escapeHtml(r.title)}</span>
+            <span class="tag ${r.case_type}">${escapeHtml(typeLabel)}</span>
+          </summary>
+          <dl class="body">
+            <dt>Court</dt><dd>${escapeHtml(r.court || "—")}</dd>
+            <dt>Parties</dt><dd>${escapeHtml(r.parties || "—")}</dd>
+            <dt>Target identity</dt><dd>${escapeHtml(identity)}</dd>
+            <dt>Outcome</dt><dd>${escapeHtml(r.outcome || "—")}</dd>
+            <dt>Summary</dt><dd>${escapeHtml(r.summary || "—")}</dd>
+            <dt>Sources</dt><dd>${sources.length
+              ? sources.map(u => `<a href="${u}" target="_blank" rel="noopener">${escapeHtml(hostOf(u))}</a>`).join(" · ")
+              : "—"}</dd>
+          </dl>
+        </details>
+      `;
+    }).join("");
+  }
+
+  load().catch(err => {
+    document.getElementById("cases").innerHTML =
+      `<p style="color:var(--sev-high); font-size:13px">Failed to load data: ${escapeHtml(err.message)}</p>`;
+    console.error(err);
+  });
+</script>
+</body>
+</html>
