@@ -63,3 +63,8 @@ This rebuilds `v2/data/incidents.csv` from `data/incidents_in_progress.csv`.
 Manual edits to `v2/data/incidents.csv` are preserved between migrations
 only if you commit them to v1 first — the migration is a rebuild, not a
 merge.
+
+---
+
+<sup>Last Vercel webhook check: 2026-11-30.</sup>
+
