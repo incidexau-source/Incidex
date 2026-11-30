@@ -240,15 +240,21 @@
     zoomControl: true,
   }).setView([-28, 135], 4);
 
+  // Tiles: OpenStreetMap standard (free, no API key, polite usage for a
+  // community site). Dark mode uses a CSS filter on the tile pane to mute
+  // the palette without needing a second provider.
+  // Upgrade path: for the previous Carto-style muted aesthetic, swap in
+  // Stadia Maps' "Alidade Smooth" with a free domain-restricted API key.
   const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const tileUrl = prefersDark
-    ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-    : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
-  L.tileLayer(tileUrl, {
-    attribution: '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    subdomains: "abcd",
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 19,
+    crossOrigin: true,
   }).addTo(map);
+  if (prefersDark) {
+    const tilePane = map.getPane("tilePane");
+    if (tilePane) tilePane.style.filter = "invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.8)";
+  }
 
   const cluster = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 60 });
   map.addLayer(cluster);
