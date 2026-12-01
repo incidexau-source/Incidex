@@ -187,12 +187,19 @@
       <h3>Outcome</h3>
       <div class="chips" id="f-status"></div>
 
+      <h3>Aggregate layers</h3>
+      <p style="margin:0 0 8px; font-size:11px; color:var(--fg-soft); line-height:1.4">
+        Suburb-level official counts that don't surface as individual cases (police releases, FOI, inquiries). Toggle on to compare what's recorded vs what the map shows.
+      </p>
+      <div class="chips" id="f-aggregates"></div>
+
       <h3>Legend</h3>
       <div class="legend">
         <span class="dot" style="background:var(--sev-critical)"></span><span>Critical</span>
         <span class="dot" style="background:var(--sev-high)"></span><span>High</span>
         <span class="dot" style="background:var(--sev-medium)"></span><span>Medium</span>
         <span class="dot" style="background:var(--sev-low)"></span><span>Low</span>
+        <span class="dot" style="background:#7c3aed; border:2px solid #7c3aed; opacity:0.35"></span><span>Aggregate count</span>
       </div>
 
       <p class="result-count" id="count">—</p>
@@ -294,6 +301,13 @@
   const cluster = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 60 });
   map.addLayer(cluster);
 
+  // One Leaflet layer per aggregate dataset; added/removed when the user
+  // toggles its chip. Not clustered — each circle is sized by count and
+  // the geography is sparse enough that clustering would obscure the
+  // point of the layer.
+  const aggregateLayers = {};  // id -> L.LayerGroup
+  const AGG_COLOUR = "#7c3aed"; // purple — distinct from severity palette
+
   let all = [];
   const state = {
     year: [null, null],
@@ -302,6 +316,7 @@
     context: new Set(),
     severity: new Set(),
     status: new Set(),
+    aggregates: new Set(),  // active dataset ids
   };
 
   function parseTags(s) { return (s || "").split(";").map(x => x.trim()).filter(Boolean); }
@@ -398,11 +413,119 @@
     }
   }
 
+  // ===== Aggregate layers (suburb-level counts from police releases, FOI, inquiries) =====
+
+  function renderAggregateDetail(dataset, area) {
+    const periodLabel = `${dataset.period_start} – ${dataset.period_end}`;
+    const sourceTypeLabel = {
+      press_release:        "Press release",
+      foi_release:          "FOI release",
+      official_report:      "Official report",
+      parliamentary_answer: "Parliamentary answer",
+      inquiry_submission:   "Inquiry submission",
+    }[dataset.source_type] || dataset.source_type;
+    document.getElementById("detail-body").innerHTML = `
+      <h2>${escapeHtml(area.area)}${area.state ? `, ${escapeHtml(area.state)}` : ""}</h2>
+      <div class="meta"><span><b>${area.count}</b> recorded offence${area.count === 1 ? "" : "s"}</span></div>
+      <div class="meta">
+        <span>${escapeHtml(sourceTypeLabel)}</span>
+        <span>·</span>
+        <span>${escapeHtml(periodLabel)}</span>
+      </div>
+      <p class="summary" style="margin:12px 0 8px; padding:10px 12px; background:var(--bg-alt); border-left:3px solid ${AGG_COLOUR}; border-radius:0 var(--radius-sm) var(--radius-sm) 0">
+        <b>Aggregate count, not individual cases.</b> This number is how many offences the source officially recorded in this area during the period. Individual incidents visible on the map are often a small subset of what was counted.
+      </p>
+      ${dataset.notes ? `<p class="summary" style="font-size:12px; color:var(--fg-muted)">${escapeHtml(dataset.notes)}</p>` : ""}
+      <div style="font-size:12px; color:var(--fg-muted); margin-top:8px">
+        <div><b>Dataset:</b> ${escapeHtml(dataset.label)}</div>
+        <div><b>Released by:</b> ${escapeHtml(dataset.source)}</div>
+        <div style="margin-top:4px"><a href="${dataset.source_url}" target="_blank" rel="noopener">Source →</a></div>
+      </div>
+    `;
+    document.getElementById("detail").classList.add("open");
+  }
+
+  function aggregateRadius(count, peakCount) {
+    // Area-proportional (sqrt), capped for legibility at the bounds of the map.
+    const minR = 8, maxR = 42;
+    const ratio = Math.sqrt(count / Math.max(peakCount, 1));
+    return minR + (maxR - minR) * ratio;
+  }
+
+  function buildAggregateLayer(dataset) {
+    const layer = L.layerGroup();
+    const peakCount = Math.max(...dataset.areas.map(a => a.count), 1);
+    for (const area of dataset.areas) {
+      const marker = L.circleMarker([area.latitude, area.longitude], {
+        radius: aggregateRadius(area.count, peakCount),
+        fillColor: AGG_COLOUR,
+        color: AGG_COLOUR,
+        weight: 2,
+        opacity: 0.85,
+        fillOpacity: 0.22,
+      });
+      marker.bindTooltip(`<b>${area.area}</b><br>${area.count} recorded offences`, { sticky: true });
+      marker.on("click", () => renderAggregateDetail(dataset, area));
+      layer.addLayer(marker);
+    }
+    return layer;
+  }
+
+  function toggleAggregate(dataset, active) {
+    const id = dataset.id;
+    if (active) {
+      if (!aggregateLayers[id]) aggregateLayers[id] = buildAggregateLayer(dataset);
+      map.addLayer(aggregateLayers[id]);
+      state.aggregates.add(id);
+    } else {
+      if (aggregateLayers[id]) map.removeLayer(aggregateLayers[id]);
+      state.aggregates.delete(id);
+    }
+  }
+
+  function buildAggregateChips(datasets) {
+    const container = document.getElementById("f-aggregates");
+    container.innerHTML = "";
+    if (!datasets.length) {
+      container.innerHTML = `<p style="font-size:11px; color:var(--fg-soft); margin:0">No aggregate datasets available yet.</p>`;
+      return;
+    }
+    for (const d of datasets) {
+      const c = document.createElement("button");
+      c.className = "chip";
+      c.type = "button";
+      c.dataset.aggId = d.id;
+      c.innerHTML = `${escapeHtml(d.label)} <span class="count">${d.total}</span>`;
+      c.addEventListener("click", () => {
+        c.classList.toggle("active");
+        toggleAggregate(d, c.classList.contains("active"));
+      });
+      container.appendChild(c);
+    }
+  }
+
+  async function loadAggregates() {
+    try {
+      const res = await fetch("data/aggregates.json?v=20261201");
+      if (!res.ok) throw new Error("fetch " + res.status);
+      const data = await res.json();
+      return Array.isArray(data.datasets) ? data.datasets : [];
+    } catch (err) {
+      console.warn("aggregates unavailable:", err.message);
+      return [];
+    }
+  }
+
   async function load() {
-    const res = await fetch(DATA_URL);
+    const [res, aggregates] = await Promise.all([
+      fetch(DATA_URL),
+      loadAggregates(),
+    ]);
     const text = await res.text();
     const parsed = Papa.parse(text, { header: true, skipEmptyLines: true });
     all = parsed.data.filter(r => r.latitude && r.longitude);
+
+    buildAggregateChips(aggregates);
 
     const typeCount = {}, idCount = {}, ctxCount = {}, sevCount = { critical: 0, high: 0, medium: 0, low: 0 };
     const statusCount = {};
@@ -449,6 +572,11 @@
       state.type.clear(); state.identity.clear(); state.context.clear(); state.severity.clear(); state.status.clear();
       yMinEl.value = yMin; yMaxEl.value = yMax; state.year = [yMin, yMax];
       lblMin.textContent = yMin; lblMax.textContent = yMax;
+      // Remove all active aggregate layers
+      for (const id of Array.from(state.aggregates)) {
+        if (aggregateLayers[id]) map.removeLayer(aggregateLayers[id]);
+      }
+      state.aggregates.clear();
       document.querySelectorAll(".sidebar .chip.active").forEach(c => c.classList.remove("active"));
       redraw();
     });

@@ -1,0 +1,50 @@
+{
+  "_schema": {
+    "description": "Suburb/area-level aggregate counts of LGBTIQ+ hate crime offences, released by police forces, human rights commissions, FOI requests, or other official bodies. Each dataset is a separate toggleable layer on the map. These are NOT individual incidents — they are official counts that never surfaced as named cases, so they cannot be deduplicated against data/incidents.csv.",
+    "fields": {
+      "id":           "slug, unique across all datasets",
+      "label":        "short label shown on the sidebar toggle",
+      "jurisdiction": "AU state/territory code or 'Cth' for Commonwealth",
+      "source":       "who released / published the data (e.g. 'NSW Police Force via ABC News')",
+      "source_url":   "primary source link",
+      "source_type":  "one of: press_release, foi_release, official_report, parliamentary_answer, inquiry_submission",
+      "released":     "release / publication date (ISO)",
+      "period_start": "earliest incident date covered (ISO)",
+      "period_end":   "latest incident date covered (ISO)",
+      "offence_type": "what the number counts (e.g. 'Recorded LGBT hate offences')",
+      "total":        "headline total across all areas in the dataset",
+      "notes":        "caveats — threshold for inclusion, methodology quirks, etc.",
+      "areas":        "array of { area, state, count, latitude, longitude }"
+    }
+  },
+  "datasets": [
+    {
+      "id": "nsw-police-2023-2025",
+      "label": "NSW Police — LGBT hate offences 2023–25",
+      "jurisdiction": "NSW",
+      "source": "NSW Police Force (released via ABC News ahead of Sydney Mardi Gras 2026)",
+      "source_url": "https://www.abc.net.au/news/2026-02-27/nsw-lgbt-hate-data-released-ahead-of-mardi-gras/106394004",
+      "source_type": "press_release",
+      "released": "2026-02-27",
+      "period_start": "2023-01-01",
+      "period_end": "2025-10-31",
+      "offence_type": "Officially recorded LGBT hate offences",
+      "total": 169,
+      "notes": "NSW Police did not disclose per-suburb data for areas with fewer than ~9 offences. The 12 suburbs listed here together account for all 169 counted offences in the release — smaller geographies are collapsed into the named totals. These numbers describe officially-reported offences, not individuals or victims; a single victim can account for multiple recorded offences, and most offences never make it to formal reporting at all.",
+      "areas": [
+        { "area": "Strathfield",    "state": "NSW", "count": 23, "latitude": -33.8762, "longitude": 151.0935 },
+        { "area": "Terrigal",       "state": "NSW", "count": 21, "latitude": -33.4516, "longitude": 151.4434 },
+        { "area": "Wollongong",     "state": "NSW", "count": 20, "latitude": -34.4278, "longitude": 150.8931 },
+        { "area": "Sydney",         "state": "NSW", "count": 18, "latitude": -33.8688, "longitude": 151.2093 },
+        { "area": "Darlinghurst",   "state": "NSW", "count": 17, "latitude": -33.8784, "longitude": 151.2227 },
+        { "area": "Marayong",       "state": "NSW", "count": 15, "latitude": -33.7671, "longitude": 150.9556 },
+        { "area": "Wamberal",       "state": "NSW", "count": 10, "latitude": -33.4444, "longitude": 151.4419 },
+        { "area": "Belfield",       "state": "NSW", "count":  9, "latitude": -33.9087, "longitude": 151.0842 },
+        { "area": "Dee Why",        "state": "NSW", "count":  9, "latitude": -33.7483, "longitude": 151.2876 },
+        { "area": "Erowal Bay",     "state": "NSW", "count":  9, "latitude": -35.0737, "longitude": 150.7130 },
+        { "area": "Hurlstone Park", "state": "NSW", "count":  9, "latitude": -33.9091, "longitude": 151.1209 },
+        { "area": "Redfern",        "state": "NSW", "count":  9, "latitude": -33.8938, "longitude": 151.2054 }
+      ]
+    }
+  ]
+}
