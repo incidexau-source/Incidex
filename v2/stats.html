@@ -86,6 +86,22 @@
 
   <div class="stat-grid" id="totals"></div>
 
+  <h2>What the map doesn't show</h2>
+  <div class="card" style="border-left:4px solid var(--accent); padding-left:18px">
+    <div style="display:grid; grid-template-columns:auto 1fr; gap:4px 16px; align-items:baseline">
+      <div style="font-size:36px; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums" id="anec-count">—</div>
+      <div>
+        <div style="font-size:14px; color:var(--fg); font-weight:600">anecdotal / witness reports received from the community</div>
+        <div style="font-size:12px; color:var(--fg-muted); line-height:1.5; margin-top:4px">
+          Each number above is an incident someone experienced or witnessed that didn't make it into news coverage.
+          The Australian Human Rights Commission has found that roughly three-quarters of LGBTI Australians have
+          experienced bullying, harassment or hate-related incidents — the pins on the map are only the visible
+          tip of a much larger reality. <a href="report.html">Submit an anecdotal account →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <h2>By year</h2>
   <div class="card">
     <div class="year-bars" id="year-bars"></div>
@@ -378,6 +394,40 @@
     document.getElementById("lead").textContent = "Failed to load data: " + err.message;
     console.error(err);
   });
+
+  // Anecdotal reports counter — queries GitHub's public Search API for
+  // issues labelled 'anecdotal-report' on this repo. Cached in
+  // localStorage for 1 hour to stay well under the 60 req/hr unauthenticated
+  // rate limit (shared per IP). If the call fails the counter shows a
+  // graceful placeholder instead of breaking.
+  (async function loadAnecdotalCount() {
+    const el = document.getElementById("anec-count");
+    if (!el) return;
+    const CACHE_KEY = "anec-count-cache-v1";
+    const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
+        el.textContent = cached.count.toLocaleString();
+        return;
+      }
+    } catch (_) { /* ignore cache errors */ }
+
+    try {
+      const url = "https://api.github.com/search/issues?q=repo:incidexau-source/Incidex+label:anecdotal-report&per_page=1";
+      const res = await fetch(url, { headers: { "Accept": "application/vnd.github+json" } });
+      if (!res.ok) throw new Error("github " + res.status);
+      const data = await res.json();
+      const count = typeof data.total_count === "number" ? data.total_count : 0;
+      el.textContent = count.toLocaleString();
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ count, ts: Date.now() })); } catch (_) {}
+    } catch (err) {
+      // Graceful fallback — show a quiet placeholder rather than an error
+      el.textContent = "—";
+      el.title = "Counter temporarily unavailable";
+      console.warn("anecdotal counter unavailable:", err.message);
+    }
+  })();
 </script>
 </body>
 </html>
