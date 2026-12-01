@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report an incident · Incidex</title>
+<meta name="description" content="Submit an incident you think should be documented on the Incidex map. Reviewed by a human before publication.">
+<link rel="icon" type="image/png" href="https://i.imgur.com/ADGaqk0.png">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .form-card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    box-shadow: var(--shadow);
+    margin-top: 16px;
+  }
+  .form-row { margin-bottom: 16px; }
+  .form-row label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fg);
+    margin-bottom: 4px;
+  }
+  .form-row label .req { color: var(--sev-critical); font-weight: 400; margin-left: 4px; }
+  .form-row label .opt { color: var(--fg-soft); font-weight: 400; margin-left: 4px; font-size: 12px; }
+  .form-row .hint {
+    font-size: 12px;
+    color: var(--fg-muted);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .form-row input[type="text"],
+  .form-row input[type="email"],
+  .form-row textarea {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    box-sizing: border-box;
+  }
+  .form-row input:focus, .form-row textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+  }
+  .form-row textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
+
+  .honeypot {
+    position: absolute;
+    left: -5000px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 20px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: none;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-primary:hover { filter: brightness(1.05); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .status {
+    font-size: 13px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    margin-top: 16px;
+    line-height: 1.55;
+  }
+  .status.error { background: rgba(180, 35, 24, 0.08); color: var(--sev-critical); border: 1px solid rgba(180, 35, 24, 0.2); }
+  .status.success { background: rgba(22, 163, 74, 0.08); color: #15803d; border: 1px solid rgba(22, 163, 74, 0.2); }
+
+  .guidance {
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--fg);
+    line-height: 1.6;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin: 16px 0 24px;
+  }
+  .guidance ul { margin: 8px 0 0; padding-left: 20px; }
+  .guidance li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="map.html">Incide<span>x</span></a>
+  <div class="nav-links">
+    <a href="map.html">Map</a>
+    <a href="stats.html">Statistics</a>
+    <a href="jurisdictions.html">Jurisdictions</a>
+    <a href="legal_cases.html">Legal cases</a>
+    <a href="report.html" class="active">Report</a>
+    <a href="about.html">About</a>
+  </div>
+</nav>
+
+<main class="page">
+  <h1>Report an incident</h1>
+  <p class="lead">
+    If you know of an incident of anti-LGBTIQ+ violence or vilification in
+    Australia that should be on the map, please submit it here. All
+    submissions are reviewed by a human before anything appears publicly.
+  </p>
+
+  <div class="guidance">
+    <strong>What we document:</strong>
+    <ul>
+      <li>Criminal or physically threatening conduct (assault, murder, threats, arson, criminal damage, weapon use, stalking, criminal harassment).</li>
+      <li>Hate speech only when charges have been laid under incitement or threatening-speech laws.</li>
+      <li>Anti-LGBTIQ hostility evidenced by police attribution, court record, or the perpetrator's conduct.</li>
+      <li>Incidents in Australia only.</li>
+    </ul>
+    <strong>What we don't:</strong> opinion by public figures, defamation of individuals, civil vilification orders, policy debates, overseas incidents. See the <a href="about.html">About page</a> for the full scope rule.
+    <br><br>
+    <strong>Please link to at least one trustworthy source</strong> (mainstream media, court record, parliamentary report, verified community reporting outlet). Submissions without a source cannot be verified and will be declined.
+  </div>
+
+  <form class="form-card" id="report-form" autocomplete="off">
+    <div class="form-row">
+      <label for="f-sources">Source URL(s) <span class="req">(required)</span></label>
+      <textarea id="f-sources" name="sources" rows="2" required
+        placeholder="https://www.abc.net.au/news/...&#10;https://www.starobserver.com.au/..."></textarea>
+      <p class="hint">One URL per line, or separated by spaces. Links to news reporting, court records, or official statements.</p>
+    </div>
+
+    <div class="form-row">
+      <label for="f-title">Short headline <span class="opt">(optional)</span></label>
+      <input type="text" id="f-title" name="title" maxlength="200"
+        placeholder="e.g. Gay couple assaulted in Rundle Mall">
+      <p class="hint">A one-line summary. If omitted, we'll generate one from the source URL.</p>
+    </div>
+
+    <div class="form-row">
+      <label for="f-date">Date of incident <span class="opt">(optional, approximate OK)</span></label>
+      <input type="text" id="f-date" name="date_text" maxlength="50"
+        placeholder="e.g. 2026-10-24, or 'October 2026'">
+    </div>
+
+    <div class="form-row">
+      <label for="f-location">Location <span class="opt">(optional)</span></label>
+      <input type="text" id="f-location" name="location" maxlength="200"
+        placeholder="e.g. Fitzroy Gardens, Melbourne, VIC">
+    </div>
+
+    <div class="form-row">
+      <label for="f-description">Description <span class="req">(required, at least 20 characters)</span></label>
+      <textarea id="f-description" name="description" required minlength="20" maxlength="2000"
+        placeholder="What happened, who was targeted, and why you think it should be on the map."></textarea>
+    </div>
+
+    <div class="form-row">
+      <label for="f-email">Your email <span class="opt">(optional — only if you're happy to be contacted for clarification)</span></label>
+      <input type="email" id="f-email" name="email" maxlength="200"
+        placeholder="you@example.com">
+      <p class="hint">Submissions can be anonymous. Email is only used if we need to verify a detail.</p>
+    </div>
+
+    <!-- Honeypot — bots fill, humans don't see -->
+    <div class="honeypot" aria-hidden="true">
+      <label for="f-website">Website (leave blank)</label>
+      <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-primary" id="submit-btn">Submit report</button>
+      <span style="font-size:12px; color:var(--fg-muted)">You'll see a confirmation link if the submission was received.</span>
+    </div>
+
+    <div id="status" class="status" style="display:none"></div>
+  </form>
+
+  <p class="note" style="margin-top:24px; font-size:12px; color:var(--fg-soft)">
+    Prefer email? <a href="mailto:incidexau@gmail.com">incidexau@gmail.com</a>.
+    Submissions are received as GitHub issues on the Incidex repository
+    and reviewed before publication; see the
+    <a href="about.html">About page</a> for editorial principles.
+  </p>
+</main>
+
+<footer class="footer">
+  <span>Incidex · documenting LGBTIQ+ hate crimes in Australia</span>
+  <span><a href="map.html">Map</a> · <a href="stats.html">Statistics</a> · <a href="about.html">About</a></span>
+</footer>
+
+<script>
+  const form = document.getElementById("report-form");
+  const statusEl = document.getElementById("status");
+  const submitBtn = document.getElementById("submit-btn");
+
+  function showStatus(message, type) {
+    statusEl.textContent = "";
+    statusEl.innerHTML = message;
+    statusEl.className = "status " + type;
+    statusEl.style.display = "block";
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    statusEl.style.display = "none";
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting…";
+
+    const payload = {
+      sources:     document.getElementById("f-sources").value,
+      title:       document.getElementById("f-title").value,
+      date_text:   document.getElementById("f-date").value,
+      location:    document.getElementById("f-location").value,
+      description: document.getElementById("f-description").value,
+      email:       document.getElementById("f-email").value,
+      website:     document.getElementById("f-website").value, // honeypot
+    };
+
+    try {
+      const res = await fetch("/api/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({ error: "Unexpected server response." }));
+
+      if (res.ok && data.ok) {
+        const link = data.issue_url
+          ? ` <a href="${data.issue_url}" target="_blank" rel="noopener">View your submission</a> (opens in a new tab).`
+          : "";
+        showStatus(
+          `<strong>Thank you.</strong> Your submission has been received and is now in the review queue.${link} We review submissions as time allows; expect several days before you see any public action.`,
+          "success"
+        );
+        form.reset();
+      } else {
+        showStatus(
+          `<strong>Couldn't submit:</strong> ${data.error || "please try again in a moment."}`,
+          "error"
+        );
+      }
+    } catch (err) {
+      showStatus(
+        `<strong>Network error:</strong> please try again, or email <a href="mailto:incidexau@gmail.com">incidexau@gmail.com</a>.`,
+        "error"
+      );
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit report";
+    }
+  });
+</script>
+</body>
+</html>
