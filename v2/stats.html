@@ -6,7 +6,7 @@
 <title>Statistics · Incidex</title>
 <meta name="description" content="Statistics on documented hate crimes against LGBTIQ+ Australians.">
 <link rel="icon" type="image/png" href="https://i.imgur.com/ADGaqk0.png">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261201">
 <style>
   .two-col {
     display: grid;
@@ -180,7 +180,7 @@
   <span><a href="about.html">About</a> · <a href="map.html">Map</a></span>
 </footer>
 
-<script src="vendor/papaparse.min.js"></script>
+<script src="vendor/papaparse.min.js?v=20261201"></script>
 <script>
   const CONTEXT_LABEL = {
     dating_app_lure: "Dating-app lure",
@@ -253,7 +253,7 @@
   }
 
   async function load() {
-    const res = await fetch("data/incidents.csv");
+    const res = await fetch("data/incidents.csv?v=20261201");
     const text = await res.text();
     const rows = Papa.parse(text, { header: true, skipEmptyLines: true }).data;
 

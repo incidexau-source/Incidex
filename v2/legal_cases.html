@@ -6,7 +6,7 @@
 <title>Legal cases · Incidex</title>
 <meta name="description" content="Landmark legal cases that have shaped LGBTIQ+ rights in Australia — Federal Court, High Court, Family Court, tribunals, and more.">
 <link rel="icon" type="image/png" href="https://i.imgur.com/ADGaqk0.png">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261201">
 <style>
   .two-col {
     display: grid;
@@ -286,7 +286,7 @@
   <span><a href="map.html">Map</a> · <a href="stats.html">Statistics</a> · <a href="about.html">About</a></span>
 </footer>
 
-<script src="vendor/papaparse.min.js"></script>
+<script src="vendor/papaparse.min.js?v=20261201"></script>
 <script>
   const CASE_TYPE_LABEL = {
     family_law: "Family law",
@@ -335,7 +335,7 @@
   function shortCourt(c) { return COURT_SHORT[c] || c; }
 
   async function load() {
-    const res = await fetch("data/legal_cases.csv");
+    const res = await fetch("data/legal_cases.csv?v=20261201");
     const text = await res.text();
     const rows = Papa.parse(text, { header: true, skipEmptyLines: true }).data;
 
