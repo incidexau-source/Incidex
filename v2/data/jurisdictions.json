@@ -1,6 +1,7 @@
 {
   "generated_at": "2026-11-30",
-  "source_note": "Adapted from the legacy visualizations/legal_guides.html dataset, which was last updated around October 2025 and cross-referenced to Equality Australia's published submissions, the NSW Parliament Legislation Review, Commonwealth Criminal Code Amendment (Hate Crimes) Act 2025, and the Victorian Justice Legislation Amendment (Anti-vilification and Social Cohesion) Act 2025. Rank 1 is the strongest LGBTIQ+ legal protections in Australia; rank 9 is the weakest. Review this page against Equality Australia's current submissions before relying on a specific fact for advocacy or legal use.",
+  "review_notes": "Reviewed and revised 2026-11-30. Claims verified against: Federal Register of Legislation (legislation.gov.au), state legislation registers, NSW Law Reform Commission, NT Anti-Discrimination Commission, ACT Human Rights Commission, Victorian Equal Opportunity and Human Rights Commission, Queensland Human Rights Commission, Equality Australia submissions, Alastair Lawrie's LGBTIQ law commentary, Wikipedia (as a secondary cross-check, never sole source). Each jurisdiction entry has a 'confidence' field (high / medium / low) and a 'last_verified' date. Where a claim falls below high confidence it is explicitly flagged in 'verification_notes'. Nothing on this page should be relied on for legal advice; verify any specific fact against primary legislation and the relevant anti-discrimination commission before relying on it for advocacy, legal or policy work.",
+  "ranking_note": "The NSW vs WA 'worst in Australia' ranking is a judgement call, not a clean fact. NSW is marginally bottom on anti-discrimination law BREADTH (outdated 'homosexuality' and 'transgender' attributes, no intersex coverage, small employer exemption, all private schools can discriminate). WA is bottom on ABSENCE of specific LGBTIQ-focused protections (no vilification law, no conversion practices ban, no intersex protection, 'gender history' binary). Commentators including Alastair Lawrie (2020) and Equality Australia (2023) have each named NSW as the worst on anti-discrimination; Equaldex scores NSW 77 vs WA 78 (close). The WA Equal Opportunity Bill 2026 is currently before Parliament; if passed as introduced it would move WA from red to amber or green, making NSW unambiguously the weakest.",
   "rating_legend": {
     "green": "Strong protections",
     "amber": "Moderate protections",
@@ -12,19 +13,28 @@
       "name": "Tasmania",
       "rank": 1,
       "rating": "green",
-      "summary": "Widely considered the gold standard. Only jurisdiction explicitly protecting asexual people.",
+      "confidence": "high",
+      "last_verified": "2026-11-30",
+      "summary": "Widely considered the gold standard. One of the broadest attribute lists in Australia; asexual people are explicitly covered in sexual orientation since July 2023.",
       "primary_act": "Anti-Discrimination Act 1998 (Tas)",
       "protected": {
-        "sexual_orientation": { "status": "yes", "text": "Sexual orientation (including asexual)" },
+        "sexual_orientation": { "status": "yes", "text": "Sexual orientation (including asexual, since July 2023)" },
         "gender_identity":    { "status": "yes", "text": "Gender identity (including non-binary)" },
-        "intersex":           { "status": "yes", "text": "Intersex variations of sex characteristics" },
-        "vilification":       { "status": "yes", "text": "Vilification protections" },
-        "conversion_practices": { "status": "no",  "text": "No conversion practices ban" }
+        "intersex":           { "status": "yes", "text": "Sex characteristics" },
+        "vilification":       { "status": "yes", "text": "Vilification protections (Part 3)" },
+        "conversion_practices": { "status": "no",  "text": "No conversion practices ban (Prohibition Bill 2026 pending)" }
       },
       "areas": { "employment": "full", "education": "full", "housing": "full", "goods_services": "full", "clubs": "full" },
-      "limitations": ["None identified — Tasmania remains the national benchmark."],
+      "limitations": [
+        "'Sex' is not a separate protected attribute (coverage via other attributes); Premier declined reform in May 2026.",
+        "Conversion Practices Prohibition Bill 2026 is pending — if passed, would also amend the sexual orientation definition to add 'aromantic'."
+      ],
       "religious_exemptions": "Narrowest in Australia. Religious organisations can discriminate based on religious belief, NOT on sexual orientation, gender identity, or intersex variations.",
-      "key_changes_2024_2026": ["No major amendments in 2024-2026."],
+      "key_changes_2024_2026": [
+        "Asexuality explicitly included in the sexual orientation definition from July 2023.",
+        "Conversion Practices Prohibition Bill 2026 introduced — status not yet confirmed (would amend the sexual orientation definition to include aromantic people)."
+      ],
+      "verification_notes": "High confidence on the current Act, rank and attribute list. The specific status of the 2026 Conversion Practices Bill at publication is not verified; check the Tasmanian Parliament's bills page for the current status.",
       "contact": { "body": "Equal Opportunity Tasmania", "phone": "03 6165 7515 / 1300 305 062", "website": "equalopportunity.tas.gov.au" }
     },
     {
@@ -32,19 +42,25 @@
       "name": "Australian Capital Territory",
       "rank": 2,
       "rating": "green",
-      "summary": "Very close to Tasmania, with modern, inclusive legislation and strong student and teacher protections.",
-      "primary_act": "Discrimination Act 1991 (ACT)",
+      "confidence": "high",
+      "last_verified": "2026-11-30",
+      "summary": "Very close to Tasmania. Modern inclusive language, strong teacher and student protections. Standalone conversion practices ban since March 2021.",
+      "primary_act": "Discrimination Act 1991 (ACT); Sexuality and Gender Identity Conversion Practices Act 2020 (ACT)",
       "protected": {
-        "sexual_orientation": { "status": "yes", "text": "Sexual orientation" },
-        "gender_identity":    { "status": "yes", "text": "Gender identity (including non-binary)" },
+        "sexual_orientation": { "status": "yes", "text": "Sexuality" },
+        "gender_identity":    { "status": "yes", "text": "Gender identity (including gender expression, added in 2024 amendments)" },
         "intersex":           { "status": "yes", "text": "Sex characteristics" },
         "vilification":       { "status": "yes", "text": "Vilification protections" },
-        "conversion_practices": { "status": "yes", "text": "Conversion practices ban (2020)" }
+        "conversion_practices": { "status": "yes", "text": "Sexuality and Gender Identity Conversion Practices Act 2020 — commenced 4 March 2021 (max 12 months' imprisonment or 150 penalty units)" }
       },
       "areas": { "employment": "full", "education": "full", "housing": "full", "goods_services": "full", "clubs": "full" },
-      "limitations": ["Asexual people not explicitly named (likely covered by sexual-orientation protection but not ideal)."],
-      "religious_exemptions": "Narrowed by reforms in 2019 and 2023.",
-      "key_changes_2024_2026": ["Criminal vilification review underway (2026)."],
+      "limitations": ["Asexual people not explicitly named (likely covered by 'sexuality' but not ideal)."],
+      "religious_exemptions": "Narrowed by reforms in 2019 and 2023. Positive duty to make reasonable adjustments across all protected attributes from 11 April 2024.",
+      "key_changes_2024_2026": [
+        "Amendments commenced 11 April 2024 — added 'gender expression' to gender identity and updated the sexuality definition to be more inclusive; added positive duty to accommodate.",
+        "ACT Government LGBTIQ Legal Audit ongoing (criminal vilification review completed 2026)."
+      ],
+      "verification_notes": "High confidence on the Conversion Practices Act (commenced 4 March 2021, penalty verified). Medium confidence on the exact wording of the Discrimination Act's current section 7 attribute list — the ACT Human Rights Commission confirms the attributes but the consolidated Act text was not verified against legislation.act.gov.au in this review.",
       "contact": { "body": "ACT Human Rights Commission", "phone": "(02) 6205 2222", "website": "hrc.act.gov.au" }
     },
     {
@@ -52,23 +68,26 @@
       "name": "Victoria",
       "rank": 3,
       "rating": "green",
-      "summary": "Comprehensive protections. Full vilification laws (2025), conversion practices ban, intersex medical safeguards (2026), narrow religious exemptions.",
-      "primary_act": "Equal Opportunity Act 2010 (Vic); Racial and Religious Tolerance Act 2001 (Vic); Justice Legislation Amendment (Anti-vilification and Social Cohesion) Act 2025 (Vic)",
+      "confidence": "high",
+      "last_verified": "2026-11-30",
+      "summary": "Full vilification laws (criminal Sep 2025, civil Apr 2026), comprehensive conversion practices ban (2021), intersex medical safeguards (2026), narrow religious exemptions.",
+      "primary_act": "Equal Opportunity Act 2010 (Vic); Crimes Act 1958 (Vic); Justice Legislation Amendment (Anti-vilification and Social Cohesion) Act 2025 (Vic); Change or Suppression (Conversion) Practices Prohibition Act 2021 (Vic)",
       "protected": {
         "sexual_orientation": { "status": "yes", "text": "Sexual orientation" },
         "gender_identity":    { "status": "yes", "text": "Gender identity (including non-binary)" },
         "intersex":           { "status": "yes", "text": "Sex characteristics + medical safeguards (2026)" },
-        "vilification":       { "status": "yes", "text": "Vilification protections (criminal from Sep 2025, civil from Jun 2026)" },
-        "conversion_practices": { "status": "yes", "text": "Conversion practices ban (Change or Suppression (Conversion) Practices Prohibition Act 2021)" }
+        "vilification":       { "status": "yes", "text": "Criminal vilification (Crimes Act 1958) in force from 20 September 2025; civil vilification (Equal Opportunity Act 2010) in force from 15 April 2026" },
+        "conversion_practices": { "status": "yes", "text": "Change or Suppression (Conversion) Practices Prohibition Act 2021 — comprehensive, incl. religious settings" }
       },
       "areas": { "employment": "full", "education": "full", "housing": "full", "goods_services": "full", "clubs": "full" },
-      "limitations": ["Civil vilification provisions did not commence until 30 June 2026 — criminal vilification already in force from 20 September 2025."],
-      "religious_exemptions": "Narrow. Religious exemptions were narrowed in 2021. Students and teachers at religious schools are protected.",
+      "limitations": ["Civil vilification protections only became operative on 15 April 2026 — pre-15-April-2026 conduct falls under the old Racial and Religious Tolerance Act 2001."],
+      "religious_exemptions": "Narrow. Religious exemptions narrowed in 2021. Students and teachers at religious schools are protected.",
       "key_changes_2024_2026": [
-        "Justice Legislation Amendment (Anti-vilification and Social Cohesion) Act 2025 — criminal vilification offences in force from 20 September 2025.",
-        "Civil vilification provisions commenced 30 June 2026.",
-        "Intersex medical safeguards (February 2026)."
+        "Justice Legislation Amendment (Anti-vilification and Social Cohesion) Act 2025 — criminal vilification offences into Crimes Act 1958 from 20 September 2025 (max 5 years' imprisonment).",
+        "Civil vilification provisions moved into the Equal Opportunity Act 2010, commenced 15 April 2026. Protected attributes: disability, gender identity, race, religious belief, sex, sex characteristics, sexual orientation, and personal association.",
+        "Intersex medical safeguards legislation (February 2026)."
       ],
+      "verification_notes": "High confidence on the Act names, the two commencement dates, and the attribute list for the new civil vilification. Note: two commencement dates for the Act (criminal: 20 Sep 2025; civil: 15 Apr 2026) were sometimes reported together, but these are separate commencements.",
       "contact": { "body": "Victorian Equal Opportunity and Human Rights Commission", "phone": "1300 292 153", "website": "humanrights.vic.gov.au" }
     },
     {
@@ -76,27 +95,30 @@
       "name": "Queensland",
       "rank": 4,
       "rating": "green",
-      "summary": "Strong 2024 reforms, but the 2025 LNP government has delayed further planned protections and banned puberty blockers for trans youth.",
-      "primary_act": "Anti-Discrimination Act 1991 (Qld); Criminal Code (Qld) ss 131A, 131B",
+      "confidence": "high",
+      "last_verified": "2026-11-30",
+      "summary": "Strong 2024 reforms added sex characteristics and non-binary coverage. 2025 LNP government has delayed further planned protections and banned puberty blockers for trans youth.",
+      "primary_act": "Anti-Discrimination Act 1991 (Qld); Criminal Code (Qld) ss 131A, 131B; Respect at Work and Other Matters Amendment Act 2024 (Qld)",
       "protected": {
         "sexual_orientation": { "status": "yes", "text": "Sexual orientation" },
-        "gender_identity":    { "status": "yes", "text": "Gender identity (including non-binary)" },
-        "intersex":           { "status": "yes", "text": "Sex characteristics (added 2024)" },
-        "vilification":       { "status": "yes", "text": "Vilification protections" },
-        "conversion_practices": { "status": "partial", "text": "Limited conversion practices ban (2020, health practitioners only)" }
+        "gender_identity":    { "status": "yes", "text": "Gender identity (now explicitly covers non-binary, since 29 April 2024)" },
+        "intersex":           { "status": "yes", "text": "Sex characteristics (added 29 April 2024)" },
+        "vilification":       { "status": "yes", "text": "Vilification protections; criminal hate symbol provisions added" },
+        "conversion_practices": { "status": "partial", "text": "Limited — Health Practitioner Regulation National Law (Qld) 2020 covers only health practitioners, not the broader community" }
       },
       "areas": { "employment": "full", "education": "full", "housing": "full", "goods_services": "full", "clubs": "full" },
       "limitations": [
-        "Religious schools can still discriminate against staff under 'genuine occupational requirements'.",
-        "2025 LNP government paused further planned LGBTIQ+ reforms.",
-        "2025 ban on puberty blockers for trans youth."
-      ],
-      "religious_exemptions": "Partial. Students are fully protected, but teachers at religious schools remain exposed under a 'don't ask don't tell' framework.",
-      "key_changes_2024_2026": [
-        "April 2024 reforms expanded definitions and added sex characteristics protection.",
-        "2025 government delayed further planned LGBTIQ+ reforms.",
+        "Religious schools can discriminate against staff under 'genuine occupational requirements'.",
+        "Broader Anti-Discrimination Bill 2024 (including changes to religious exceptions) on hold under 2025 LNP government.",
         "2025 ban on puberty blockers for trans youth (health policy, not anti-discrimination law)."
       ],
+      "religious_exemptions": "Partial. Students are fully protected. Teachers at religious schools remain exposed under 'genuine occupational requirements'.",
+      "key_changes_2024_2026": [
+        "29 April 2024 — Anti-Discrimination Act amendments: added sex characteristics attribute, expanded gender identity to explicitly include non-binary, hate symbol criminal offence.",
+        "10 September 2024 — Respect at Work and Other Matters Amendment Act 2024: added positive duty for employers, new sex-based harassment prohibitions.",
+        "Further reforms (Anti-Discrimination Bill 2024) on hold under the Crisafulli LNP government elected October 2024."
+      ],
+      "verification_notes": "High confidence on the 29 April 2024 commencement date and the attributes added. Medium confidence on the exact scope of 'partial' conversion practices coverage — Queensland does regulate health practitioners performing conversion practices under the Health Practitioner Regulation National Law, but not the broader community.",
       "contact": { "body": "Queensland Human Rights Commission", "phone": "1300 130 670", "website": "qhrc.qld.gov.au" }
     },
     {
@@ -104,26 +126,28 @@
       "name": "Northern Territory",
       "rank": 5,
       "rating": "amber",
-      "summary": "2022/2023 reforms were a significant step forward, but the 2025 CLP government's amendments weakened vilification protections and expanded religious exemptions for schools.",
+      "confidence": "high",
+      "last_verified": "2026-11-30",
+      "summary": "2022/2023 reforms were a significant step forward. The 2025 CLP government's Anti-Discrimination Amendment Act 2025 (passed 17 October 2025) weakened vilification to an incitement model and added a religious belief exemption for religious educational institution staff.",
       "primary_act": "Anti-Discrimination Act 1992 (NT), as amended by the Anti-Discrimination Amendment Act 2025 (NT)",
       "protected": {
         "sexual_orientation": { "status": "yes", "text": "Sexual orientation" },
         "gender_identity":    { "status": "yes", "text": "Gender identity (including non-binary)" },
         "intersex":           { "status": "yes", "text": "Sex characteristics (since 2022)" },
-        "vilification":       { "status": "partial", "text": "Vilification protections weakened in Oct 2025 (narrower incitement model)" },
+        "vilification":       { "status": "partial", "text": "Vilification weakened from harm-based to narrower 'incite hatred' model (Oct 2025 amendments)" },
         "conversion_practices": { "status": "no", "text": "No conversion practices ban" }
       },
       "areas": { "employment": "full", "education": "full", "housing": "full", "goods_services": "full", "clubs": "full" },
       "limitations": [
-        "October 2025 amendments weakened the vilification standard from harm-based to a narrower incitement model.",
-        "October 2025 amendments expanded religious exemptions to cover religious educational institution employment.",
-        "No conversion practices ban.",
-        "Restrictive gender recognition process."
+        "Oct 2025 amendments replaced the harm-based vilification model with a narrower incitement model (higher threshold for an offence).",
+        "Oct 2025 amendments added section 35B — religious educational institutions may discriminate on the ground of religious belief or activity by requiring staff to follow a written religious policy.",
+        "No conversion practices ban."
       ],
-      "religious_exemptions": "Expanded. October 2025 amendments reintroduced religious educational institution employment exemptions, reversing some 2022/2023 gains.",
+      "religious_exemptions": "Expanded in October 2025. New section 35B allows religious educational institutions to impose religious belief / activity requirements on staff (requires a written policy). The 2023 removal of the exemption for sexuality-based discrimination by religious schools was preserved in the 2025 amendments.",
       "key_changes_2024_2026": [
-        "Anti-Discrimination Amendment Act 2025 (NT), passed 16 October 2025 — weakened vilification provisions and expanded religious exemptions. Criticised by the NT Anti-Discrimination Commission."
+        "Anti-Discrimination Amendment Act 2025 (NT), passed 17 October 2025. Criticised by the NT Anti-Discrimination Commissioner as 'watering down' protections. Criticised by Equality Australia, NTCOSS and the Independent Education Union."
       ],
+      "verification_notes": "High confidence on the October 2025 Bill passage date and the incitement-model change. Medium confidence on exactly what is preserved vs reversed re: religious educational institution exemption for sexuality grounds (sources indicate the sexuality-based exemption removal from 2023 was not reinstated, but this was inferred rather than directly stated).",
       "contact": { "body": "NT Anti-Discrimination Commission", "phone": "1800 813 846", "website": "adc.nt.gov.au" }
     },
     {
@@ -131,14 +155,16 @@
       "name": "South Australia",
       "rank": 6,
       "rating": "amber",
-      "summary": "Gained a conversion practices ban in 2025, but no vilification protections, outdated terminology, broad religious exemptions and a restrictive gender recognition process.",
+      "confidence": "high",
+      "last_verified": "2026-11-30",
+      "summary": "Gained a standalone conversion practices ban in April 2025 (max 5 years). Still no vilification protections, outdated terminology, broad religious exemptions and restrictive gender recognition.",
       "primary_act": "Equal Opportunity Act 1984 (SA); Conversion Practices Prohibition Act 2024 (SA)",
       "protected": {
         "sexual_orientation": { "status": "yes", "text": "Sexual orientation" },
-        "gender_identity":    { "status": "partial", "text": "Gender identity (definition unclear)" },
-        "intersex":           { "status": "yes", "text": "Intersex status (first state, 2016)" },
+        "gender_identity":    { "status": "partial", "text": "Gender identity (definition uses dated terms)" },
+        "intersex":           { "status": "yes", "text": "Intersex status (first state to add, 2016)" },
         "vilification":       { "status": "no", "text": "No vilification protections" },
-        "conversion_practices": { "status": "yes", "text": "Conversion practices ban (commenced 1 April 2025)" }
+        "conversion_practices": { "status": "yes", "text": "Conversion Practices Prohibition Act 2024 — commenced 1 April 2025 (max 5 years' imprisonment)" }
       },
       "areas": { "employment": "limited", "education": "limited", "housing": "full", "goods_services": "limited", "clubs": "limited" },
       "limitations": [
@@ -149,8 +175,9 @@
       ],
       "religious_exemptions": "Broad. Religious organisations can discriminate in many circumstances.",
       "key_changes_2024_2026": [
-        "Conversion Practices Prohibition Act 2024 (SA) commenced 1 April 2025."
+        "Conversion Practices Prohibition Act 2024 (SA) commenced 1 April 2025. Also amended the Equal Opportunity Act 1984 to add a civil action for conversion practices."
       ],
+      "verification_notes": "High confidence on the Conversion Practices Act (commenced 1 April 2025, 5-year max penalty, amended Equal Opportunity Act). Medium confidence on the 'limited' status of employment/education/goods/clubs — carried from the legacy dataset; areas-of-protection scope should be checked for anyone using this for legal advice.",
       "contact": { "body": "Equal Opportunity Commission of South Australia", "phone": "(08) 7322 7070", "website": "equalopportunity.sa.gov.au" }
     },
     {
@@ -158,27 +185,30 @@
       "name": "Commonwealth",
       "rank": 7,
       "rating": "amber",
-      "summary": "Provides a basic national floor but allows very broad religious discrimination. No federal vilification laws and no conversion practices ban — the Senate inquiry lapsed in March 2025.",
-      "primary_act": "Sex Discrimination Act 1984 (Cth); Criminal Code Act 1995 (Cth) as amended by the Criminal Code Amendment (Hate Crimes) Act 2025 (Cth)",
+      "confidence": "high",
+      "last_verified": "2026-11-30",
+      "summary": "Basic national floor with broad religious exemptions under section 37 of the Sex Discrimination Act. Criminal Code Amendment (Hate Crimes) Act 2025 (Act No. 1 of 2025, Royal Assent 7 Feb 2025) added federal threats offences. No federal conversion practices ban.",
+      "primary_act": "Sex Discrimination Act 1984 (Cth); Criminal Code Act 1995 (Cth) ss 80.2A, 80.2B; Criminal Code Amendment (Hate Crimes) Act 2025 (Cth)",
       "protected": {
-        "sexual_orientation": { "status": "yes", "text": "Sexual orientation" },
-        "gender_identity":    { "status": "partial", "text": "Gender identity (definition unclear)" },
-        "intersex":           { "status": "yes", "text": "Intersex status" },
-        "vilification":       { "status": "no", "text": "No federal vilification protections (Criminal Code hate-speech offences strengthened 2025)" },
-        "conversion_practices": { "status": "no", "text": "No federal conversion practices ban (Senate inquiry lapsed March 2025)" }
+        "sexual_orientation": { "status": "yes", "text": "Sexual orientation (Sex Discrimination Act)" },
+        "gender_identity":    { "status": "yes", "text": "Gender identity (Sex Discrimination Act)" },
+        "intersex":           { "status": "yes", "text": "Intersex status (Sex Discrimination Act)" },
+        "vilification":       { "status": "partial", "text": "No federal civil vilification law; Criminal Code ss 80.2A/80.2B cover threats and urging violence based on sex, sexual orientation, gender identity, intersex status, disability (strengthened by Hate Crimes Act 2025)" },
+        "conversion_practices": { "status": "no", "text": "No federal conversion practices ban (Senate inquiry lapsed when 47th Parliament dissolved, March 2025)" }
       },
       "areas": { "employment": "limited", "education": "limited", "housing": "full", "goods_services": "full", "clubs": "limited" },
       "limitations": [
-        "Very broad religious exemptions.",
-        "No federal vilification protections (though threats/incitement offences exist in the Criminal Code).",
-        "No conversion practices ban — Senate inquiry lapsed when the 47th Parliament dissolved in March 2025.",
+        "Very broad religious exemptions under Sex Discrimination Act section 37.",
+        "No federal civil vilification protections.",
+        "No conversion practices ban — Senate inquiry lapsed when 47th Parliament dissolved in March 2025.",
         "Terminology becoming outdated."
       ],
       "religious_exemptions": "Broad. Religious organisations have very broad exemptions under section 37 of the Sex Discrimination Act.",
       "key_changes_2024_2026": [
-        "Criminal Code Amendment (Hate Crimes) Act 2025 (Cth) (Act No. 1 of 2025, Royal Assent 7 February 2025) — strengthened federal hate-crime provisions with new threats offences and aggravated sentencing.",
+        "Criminal Code Amendment (Hate Crimes) Act 2025 (Cth) — Act No. 1 of 2025, Royal Assent 7 February 2025. Added LGBTIQ-inclusive attributes (sex, sexual orientation, gender identity, intersex status, disability) to Criminal Code sections 80.2A (urging violence) and 80.2B (advocating genocide). Also introduced new threats offences with mandatory minimum sentences (the most controversial feature).",
         "Senate inquiry into conversion practices lapsed when Parliament dissolved in March 2025 and has not been re-established."
       ],
+      "verification_notes": "High confidence on the Hate Crimes Act 2025 (Act No. 1 of 2025, Royal Assent 7 Feb 2025, attributes added — verified via Federal Register of Legislation metadata). Medium confidence on the exact scope of Sex Discrimination Act section 37 'broad' exemption — accurate at the general level but specific carve-outs for religious bodies vs religious schools vary.",
       "contact": { "body": "Australian Human Rights Commission", "phone": "1300 656 419", "website": "humanrights.gov.au" }
     },
     {
@@ -186,27 +216,32 @@
       "name": "Western Australia",
       "rank": 8,
       "rating": "red",
-      "summary": "Outdated binary language, no intersex protection, no vilification laws, very broad religious licences to discriminate.",
-      "primary_act": "Equal Opportunity Act 1984 (WA)",
+      "confidence": "high",
+      "last_verified": "2026-11-30",
+      "summary": "Outdated binary 'gender history' language, no intersex protection, no vilification protections, no conversion practices ban. Equal Opportunity Bill 2026 currently before Parliament would substantially reform this if passed.",
+      "primary_act": "Equal Opportunity Act 1984 (WA) — note: Equal Opportunity Bill 2026 (WA) currently before Parliament would replace this.",
       "protected": {
         "sexual_orientation": { "status": "yes", "text": "Sexual orientation" },
-        "gender_identity":    { "status": "partial", "text": "'Gender history' (binary only)" },
-        "intersex":           { "status": "no", "text": "NOT protected" },
-        "vilification":       { "status": "no", "text": "No vilification protections" },
+        "gender_identity":    { "status": "partial", "text": "'Gender history' (binary; only applies after legal change of sex)" },
+        "intersex":           { "status": "no", "text": "NOT protected under current 1984 Act" },
+        "vilification":       { "status": "no", "text": "No vilification protections under current 1984 Act" },
         "conversion_practices": { "status": "no", "text": "No conversion practices ban" }
       },
       "areas": { "employment": "limited", "education": "limited", "housing": "limited", "goods_services": "limited", "clubs": "limited" },
       "limitations": [
-        "Binary-only 'gender history' definition.",
-        "No intersex protection.",
+        "Binary-only 'gender history' definition (only applies to people who have legally changed their sex).",
+        "No intersex protection under current 1984 Act.",
         "Very broad religious exemptions.",
-        "No vilification laws — gap underlined by the 2026 Perth flyer campaign case."
+        "No vilification laws — gap underlined by the 2026 Perth 'offensive flyer' campaign case (Mouncey) where only indecency charges were available.",
+        "No conversion practices ban."
       ],
-      "religious_exemptions": "Very broad. Religious schools can refuse to hire, or expel, LGBTIQ+ people.",
+      "religious_exemptions": "Very broad under current Act. Religious schools can refuse to hire, or expel, LGBTIQ+ people. The Equal Opportunity Bill 2026 would narrow this: Attorney-General has said exemption would be 'purely on religion, not on sexual orientation'.",
       "key_changes_2024_2026": [
-        "No LGBTIQ-specific reforms in 2024-2026.",
-        "WA Hate Crime Team established within WA Police; centralised Crime Stoppers reporting pathway (2025)."
+        "WA Law Reform Commission Project 108 final report (April 2026) recommended broad reforms to anti-discrimination law.",
+        "Equal Opportunity Bill 2026 (WA) currently before Parliament (October 2026). Would replace the 1984 Act with: a broader 'gender identity' attribute; 'innate variation in sex characteristics' as a protected attribute; new vilification complaints on grounds of disability, sexual orientation, and gender identity; narrower religious exemptions.",
+        "WA Hate Crime Team established within WA Police and centralised Crime Stoppers reporting pathway (2025)."
       ],
+      "verification_notes": "High confidence that current protections remain as under the 1984 Act (WA is the outstanding jurisdiction with no intersex protection and no vilification law). High confidence that the Equal Opportunity Bill 2026 is before Parliament but NOT yet enacted as of 30 November 2026 — check WA Parliament bills page for current status. If and when it becomes law, this entry will need a substantial rewrite and WA's rank will likely improve.",
       "contact": { "body": "Equal Opportunity Commission of Western Australia", "phone": "1800 198 149", "website": "eoc.wa.gov.au" }
     },
     {
@@ -214,29 +249,33 @@
       "name": "New South Wales",
       "rank": 9,
       "rating": "red",
-      "summary": "The weakest anti-discrimination regime in Australia for LGBTIQ+ people. Small-business exemptions, no intersex protection, outdated binary language — but has a criminal section 93Z and a 2024 conversion practices ban.",
+      "confidence": "medium",
+      "last_verified": "2026-11-30",
+      "summary": "Widely described as the weakest anti-discrimination regime in Australia for LGBTIQ+ people — outdated 'homosexuality' and 'transgender' attributes, no intersex protection, small-business exemption, broad religious school exemption. BUT: has criminal section 93Z (broad attribute coverage) and a 2024 conversion practices ban. NSW Law Reform Commission review ongoing (consultation paper July 2026, no final report yet).",
       "primary_act": "Anti-Discrimination Act 1977 (NSW); Crimes Act 1900 (NSW) s 93Z; Conversion Practices Ban Act 2024 (NSW)",
       "protected": {
-        "sexual_orientation": { "status": "partial", "text": "Homosexuality (gay/lesbian only — bisexual and asexual NOT covered)" },
-        "gender_identity":    { "status": "partial", "text": "'Transgender' (binary only)" },
-        "intersex":           { "status": "no", "text": "NOT protected" },
-        "vilification":       { "status": "partial", "text": "Partial — civil vilification only covers gay men, lesbians and binary trans people; criminal s 93Z is broader" },
-        "conversion_practices": { "status": "yes", "text": "Conversion Practices Ban Act 2024 (NSW) — in force 4 April 2025" }
+        "sexual_orientation": { "status": "partial", "text": "'Homosexuality' only — bisexual and asexual not explicitly covered under the Anti-Discrimination Act" },
+        "gender_identity":    { "status": "partial", "text": "'Transgender' only — binary definition; non-binary not explicitly covered under the Anti-Discrimination Act" },
+        "intersex":           { "status": "no", "text": "NOT protected under the Anti-Discrimination Act" },
+        "vilification":       { "status": "partial", "text": "Civil vilification under ADA covers gay men and lesbians (Part 4C) and binary trans people; criminal Crimes Act s 93Z covers sexual orientation, gender identity, intersex and HIV/AIDS status with 3-year max penalty" },
+        "conversion_practices": { "status": "yes", "text": "Conversion Practices Ban Act 2024 (NSW) — passed 22 March 2024, in force 4 April 2025 (criminal penalties up to 5 years + civil scheme)" }
       },
       "areas": { "employment": "limited", "education": "limited", "housing": "limited", "goods_services": "limited", "clubs": "limited" },
       "limitations": [
-        "Outdated terminology — 'homosexuality' and 'transgender' as defined terms.",
-        "No intersex protection.",
+        "Outdated terminology — 'homosexuality' and 'transgender' as defined statutory terms.",
+        "No intersex protection under the Anti-Discrimination Act (though Crimes Act s 93Z does cover intersex status for incitement offences).",
         "Small employer exemption (5 or fewer employees).",
         "ALL private schools can discriminate.",
-        "NSW has no LGBTIQ-specific aggravated-sentencing hate crime offence."
+        "No LGBTIQ-specific aggravated-sentencing hate crime offence in NSW criminal law."
       ],
-      "religious_exemptions": "Among the broadest in Australia. ALL private schools can discriminate; small employers can legally discriminate.",
+      "religious_exemptions": "Among the broadest in Australia. ALL private schools can discriminate; small employers (≤5 staff) can legally discriminate.",
       "key_changes_2024_2026": [
-        "Conversion Practices Ban Act 2024 (NSW) — passed 22 March 2024, in force 4 April 2025; criminal penalties up to 5 years imprisonment.",
+        "Conversion Practices Ban Act 2024 (NSW) — passed 22 March 2024, in force 4 April 2025; criminal penalties up to 5 years' imprisonment, civil scheme operational.",
         "Thomas Fordham convicted November 2025 — first criminal conviction under section 93Z for anti-trans hate speech.",
-        "Chris Minns flagged new hate-crime laws following the February 2026 IS-inspired attacks on gay/bisexual teens."
+        "NSW Law Reform Commission Anti-Discrimination Act Review ongoing — Consultation Paper 24 (unlawful conduct, 2025) and Consultation Paper 25 (procedures and compliance, July 2026) published; no final report yet.",
+        "Chris Minns flagged new hate-crime laws following February 2026 IS-inspired attacks on gay/bisexual teens; outcome not yet legislated."
       ],
+      "verification_notes": "MEDIUM CONFIDENCE on the 'rank 9' placement — see the ranking_note at the top of this file. NSW and WA are both at the bottom tier and the ordering depends on what you weight. If the WA Equal Opportunity Bill 2026 passes, NSW will be unambiguously the weakest.\n\nSpecific claims verified: (1) Conversion Practices Ban Act 2024, in force 4 April 2025 — high confidence. (2) Crimes Act s 93Z scope — covers race, religion, sexual orientation, gender identity, intersex and HIV/AIDS status (per the 2018 amending Act's long title) — high confidence. (3) 'Homosexuality' and 'transgender' as statutory terms — high confidence based on current Anti-Discrimination Act text as reported by Anti-Discrimination NSW and the Judicial Commission benchbook. (4) Small employer exemption and private schools exemption — carried from legacy data; specific section numbers (s 49ZH, s 49ZYB previously cited) not re-verified against primary source in this review.",
       "contact": { "body": "Anti-Discrimination NSW", "phone": "1800 670 812", "website": "antidiscrimination.nsw.gov.au" }
     }
   ]

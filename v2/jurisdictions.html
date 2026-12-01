@@ -98,6 +98,32 @@
     margin-top: 4px;
   }
   .jur-card .open-detail:hover { background: var(--bg-alt); color: var(--fg); }
+  .jur-card .confidence {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .jur-card .confidence.high   { color: #16a34a; background: rgba(22, 163, 74, 0.1); }
+  .jur-card .confidence.medium { color: #d97706; background: rgba(217, 119, 6, 0.1); }
+  .jur-card .confidence.low    { color: #b42318; background: rgba(180, 35, 24, 0.1); }
+
+  .ranking-note {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    font-size: 13px;
+    color: var(--fg);
+    line-height: 1.6;
+    margin: 20px 0;
+  }
+  .ranking-note strong { color: var(--fg); }
 
   /* Detail sheet */
   .sheet-backdrop {
@@ -125,6 +151,30 @@
   }
   .sheet.open { transform: translateX(0); }
   .sheet h2 { margin: 0 0 4px; font-size: 20px; }
+  .sheet .verification-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-top: 8px;
+  }
+  .sheet .verification-badge.high   { color: #16a34a; background: rgba(22, 163, 74, 0.1); }
+  .sheet .verification-badge.medium { color: #d97706; background: rgba(217, 119, 6, 0.1); }
+  .sheet .verification-badge.low    { color: #b42318; background: rgba(180, 35, 24, 0.1); }
+  .sheet .verification-notes {
+    background: var(--bg-alt);
+    border-left: 3px solid var(--fg-soft);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--fg-muted);
+    line-height: 1.55;
+    border-radius: 0 4px 4px 0;
+    margin-top: 10px;
+    white-space: pre-line;
+  }
   .sheet .close-btn {
     position: absolute;
     top: 14px; right: 14px;
@@ -225,12 +275,16 @@
   </div>
 
   <div class="intro-note">
-    Rankings reflect Equality Australia's published posture and the current
-    state of the law as of November 2026. Any specific fact used for
-    advocacy or legal work should be verified against the primary
-    legislation and the relevant commission's most recent guidance — this
-    page is an orientation tool, not legal advice.
+    Rankings reflect the current state of the law as of November 2026, verified against
+    Equality Australia's published submissions, state anti-discrimination commissions, and
+    the Federal Register of Legislation. Each card below shows a <strong>confidence</strong>
+    badge (green / amber / red) indicating how well the claims were verified. Any specific
+    fact used for advocacy or legal work should be verified against primary legislation and
+    the relevant commission's most recent guidance — this page is an orientation tool, not
+    legal advice.
   </div>
+
+  <div class="ranking-note" id="ranking-note"></div>
 
   <div class="rank-grid" id="cards">
     <p style="color:var(--fg-muted); font-size:13px">Loading…</p>
@@ -337,6 +391,16 @@
         <ul>${jur.limitations.map(l => `<li>${escapeHtml(l)}</li>`).join("")}</ul>
       </div>` : ""}
 
+      ${jur.verification_notes ? `
+      <div class="section">
+        <h3>Verification</h3>
+        <span class="verification-badge ${jur.confidence || 'medium'}">
+          ${(jur.confidence || 'medium')} confidence
+        </span>
+        ${jur.last_verified ? `<span style="color:var(--fg-soft); font-size:12px; margin-left:8px">Last reviewed ${escapeHtml(jur.last_verified)}</span>` : ""}
+        <div class="verification-notes">${escapeHtml(jur.verification_notes)}</div>
+      </div>` : ""}
+
       ${jur.contact ? `
       <div class="section">
         <h3>Where to complain</h3>
@@ -362,9 +426,17 @@
     const res = await fetch("data/jurisdictions.json");
     const data = await res.json();
     const jurs = data.jurisdictions.slice().sort((a, b) => a.rank - b.rank);
+
+    // Ranking note
+    if (data.ranking_note) {
+      document.getElementById("ranking-note").innerHTML =
+        `<strong>On the ranking:</strong> ${escapeHtml(data.ranking_note)}`;
+    }
+
     const container = document.getElementById("cards");
     container.innerHTML = jurs.map(j => `
       <div class="jur-card ${j.rating}">
+        ${j.confidence ? `<span class="confidence ${j.confidence}">${j.confidence}</span>` : ""}
         <div class="rank">Rank ${j.rank}</div>
         <h3 class="name">${escapeHtml(j.name)} <span class="rating-tag">${j.rating}</span></h3>
         <p class="summary">${escapeHtml(j.summary)}</p>
