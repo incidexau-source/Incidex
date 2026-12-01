@@ -36,6 +36,10 @@
       "destination": "/v2/jurisdictions.html"
     },
     {
+      "source": "/v2/report",
+      "destination": "/v2/report.html"
+    },
+    {
       "source": "/",
       "destination": "/visualizations/index.html"
     },

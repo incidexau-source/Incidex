@@ -6,18 +6,50 @@ The clean-slate rewrite. Three pages, one CSV, one extractor. No cron jobs.
 
 ```
 v2/
-  map.html         # the map — primary page
-  stats.html       # statistics and thematic patterns
-  about.html       # methodology, schema, reporting
-  styles.css       # shared styles (light + dark)
+  map.html             # the map — primary page
+  stats.html           # statistics, thematic patterns, accountability
+  jurisdictions.html   # state-by-state LGBTIQ+ legal protections
+  legal_cases.html     # civil legal matters (vilification, defamation)
+  report.html          # community incident reporting form
+  about.html           # methodology, schema, scope rule, definitions
+  styles.css           # shared styles (light + dark)
   data/
-    incidents.csv  # single source of truth
+    incidents.csv      # single source of truth
+    legal_cases.csv    # civil legal matters
+    jurisdictions.json # per-jurisdiction legal reference
+    incidents.audit-flags.csv  # review-queue record (audit history)
   scripts/
-    migrate.py     # one-shot: v1 CSV -> v2 CSV
-    add.py         # add one incident from a news URL
-  SCHEMA.md        # the full field / enum reference
-  README.md        # this file
+    migrate.py         # one-shot: v1 CSV -> v2 CSV
+    add.py             # add one incident from a news URL
+    seed_status.py     # one-off: add status field + seed heuristically
+  vendor/              # self-hosted Leaflet + PapaParse (no CDN dependency)
+  SCHEMA.md            # the full field / enum reference
+  README.md            # this file
+
+# Serverless (outside v2/)
+api/
+  report.js            # POST endpoint for community reports -> GitHub issue
 ```
+
+## Community reporting pipeline
+
+The `report.html` form POSTs to `/api/report`, a Node.js serverless
+function that creates a GitHub issue labelled `community-report` in this
+repository. A human reviews the issue; if accepted, run
+`python3 v2/scripts/add.py <source-url>` to extract the incident into
+the dataset.
+
+**Required Vercel env var**: `GITHUB_TOKEN`
+  - Fine-grained Personal Access Token
+  - Scope: only this repository (`incidexau-source/Incidex`)
+  - Permissions: Issues: Read and write (nothing else)
+  - Set in Vercel: Project Settings -> Environment Variables (Production + Preview)
+
+Without the token the endpoint returns a graceful 503 pointing reporters
+to `incidexau@gmail.com`.
+
+Spam defence: honeypot field (invisible to humans). Additional controls
+(Cloudflare Turnstile, rate limiting) can be layered later if needed.
 
 ## Local preview
 
