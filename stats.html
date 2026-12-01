@@ -116,6 +116,17 @@
     </div>
   </div>
 
+  <h2>Official counts vs the map</h2>
+  <p class="note" style="margin:-6px 0 12px">
+    Police forces and inquiries publish aggregate counts of hate-crime offences that never surface as individual, named cases.
+    Where that data is available, the "<a href="map.html">Aggregate layers</a>" on the map show it at the suburb level. Each
+    block below is one such release, and the gap between the official count and the number of individual incidents the map
+    shows for the same window and jurisdiction.
+  </p>
+  <div id="aggregates" style="display:flex; flex-direction:column; gap:12px">
+    <p class="note" style="color:var(--fg-soft); font-size:12px; margin:0">Loading…</p>
+  </div>
+
   <h2>By year</h2>
   <div class="card">
     <div class="year-bars" id="year-bars"></div>
@@ -408,6 +419,102 @@
     document.getElementById("lead").textContent = "Failed to load data: " + err.message;
     console.error(err);
   });
+
+  // Aggregate datasets vs individual-incident coverage. One block per
+  // dataset in data/aggregates.json, scoped to the dataset's jurisdiction
+  // and date window. Reuses data/incidents.csv (already fetched by load()
+  // and cached by the browser) to compute the "shown vs counted" gap.
+  (async function loadAggregates() {
+    const container = document.getElementById("aggregates");
+    if (!container) return;
+    try {
+      const [aggRes, incRes] = await Promise.all([
+        fetch("data/aggregates.json?v=20261201"),
+        fetch("data/incidents.csv?v=20261201"),
+      ]);
+      if (!aggRes.ok) throw new Error("aggregates " + aggRes.status);
+      if (!incRes.ok) throw new Error("incidents " + incRes.status);
+      const aggData = await aggRes.json();
+      const incText = await incRes.text();
+      const rows = Papa.parse(incText, { header: true, skipEmptyLines: true }).data;
+      const datasets = Array.isArray(aggData.datasets) ? aggData.datasets : [];
+      if (!datasets.length) {
+        container.innerHTML = `<p class="note" style="color:var(--fg-soft); font-size:12px; margin:0">No aggregate datasets have been added yet.</p>`;
+        return;
+      }
+
+      const sourceTypeLabel = {
+        press_release:        "Press release",
+        foi_release:          "FOI release",
+        official_report:      "Official report",
+        parliamentary_answer: "Parliamentary answer",
+        inquiry_submission:   "Inquiry submission",
+      };
+
+      container.innerHTML = datasets.map(d => {
+        const inWindow = rows.filter(r => {
+          const dt = r.date || "";
+          if (dt < d.period_start || dt > d.period_end) return false;
+          if (d.jurisdiction && d.jurisdiction !== "Cth") {
+            if (stateOf(r.location) !== d.jurisdiction) return false;
+          }
+          return true;
+        });
+        const shown = inWindow.length;
+        const counted = d.total;
+        const shownPct = counted ? (shown / counted * 100) : 0;
+        const gap = counted - shown;
+
+        // Top suburbs for inline bars
+        const areas = (d.areas || []).slice().sort((a, b) => b.count - a.count);
+        const peak = Math.max(...areas.map(a => a.count), 1);
+        const areaBars = areas.map(a => `
+          <div class="bar-row">
+            <span class="label">${escapeHtml(a.area)}</span>
+            <span class="track"><span class="fill" style="width:${(a.count / peak * 100).toFixed(1)}%; background:#7c3aed"></span></span>
+            <span class="n">${a.count}</span>
+          </div>
+        `).join("");
+
+        return `
+          <div class="card" style="border-left:4px solid #7c3aed">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:6px">
+              <div style="font-weight:600; font-size:15px">${escapeHtml(d.label)}</div>
+              <div style="font-size:12px; color:var(--fg-muted)">
+                ${escapeHtml(sourceTypeLabel[d.source_type] || d.source_type)} · ${escapeHtml(d.period_start)} – ${escapeHtml(d.period_end)}
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin:12px 0 16px">
+              <div>
+                <div style="font-size:28px; font-weight:800; font-variant-numeric:tabular-nums; color:#7c3aed">${counted.toLocaleString()}</div>
+                <div style="font-size:12px; color:var(--fg-muted); text-transform:uppercase; letter-spacing:0.04em">officially recorded</div>
+              </div>
+              <div>
+                <div style="font-size:28px; font-weight:800; font-variant-numeric:tabular-nums">${shown.toLocaleString()}</div>
+                <div style="font-size:12px; color:var(--fg-muted); text-transform:uppercase; letter-spacing:0.04em">individual cases on map</div>
+              </div>
+              <div>
+                <div style="font-size:28px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--sev-critical)">${gap.toLocaleString()}</div>
+                <div style="font-size:12px; color:var(--fg-muted); text-transform:uppercase; letter-spacing:0.04em">gap · ${shownPct.toFixed(1)}% shown</div>
+              </div>
+            </div>
+            ${areaBars ? `
+              <div style="font-size:12px; color:var(--fg-muted); margin:12px 0 6px; text-transform:uppercase; letter-spacing:0.04em">By area</div>
+              ${areaBars}
+            ` : ""}
+            ${d.notes ? `<p class="note" style="margin-top:12px; font-size:12px">${escapeHtml(d.notes)}</p>` : ""}
+            <p class="note" style="margin-top:8px; font-size:12px">
+              Source: ${escapeHtml(d.source)} ·
+              <a href="${d.source_url}" target="_blank" rel="noopener">original release →</a>
+            </p>
+          </div>
+        `;
+      }).join("");
+    } catch (err) {
+      container.innerHTML = `<p class="note" style="color:var(--fg-soft); font-size:12px; margin:0">Aggregate data unavailable: ${escapeHtml(err.message)}</p>`;
+      console.warn("aggregates unavailable:", err.message);
+    }
+  })();
 
   // Anecdotal reports counter — queries GitHub's public Search API for
   // issues labelled 'anecdotal-report' on this repo. Cached in
