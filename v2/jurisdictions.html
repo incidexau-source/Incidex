@@ -6,7 +6,7 @@
 <title>Jurisdictions · Incidex</title>
 <meta name="description" content="Where LGBTIQ+ legal protections stand across Australia — each state, territory and the Commonwealth — ranked by strength of protection.">
 <link rel="icon" type="image/png" href="https://i.imgur.com/ADGaqk0.png">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=20261201">
 <style>
   .rank-grid {
     display: grid;
@@ -424,7 +424,7 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 
   async function load() {
-    const res = await fetch("data/jurisdictions.json");
+    const res = await fetch("data/jurisdictions.json?v=20261201");
     const data = await res.json();
     const jurs = data.jurisdictions.slice().sort((a, b) => a.rank - b.rank);
 
