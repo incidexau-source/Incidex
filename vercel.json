@@ -3,119 +3,61 @@
   "outputDirectory": ".",
   "installCommand": null,
   "rewrites": [
-    {
-      "source": "/v2",
-      "destination": "/v2/map.html"
-    },
-    {
-      "source": "/v2/",
-      "destination": "/v2/map.html"
-    },
-    {
-      "source": "/v2/map",
-      "destination": "/v2/map.html"
-    },
-    {
-      "source": "/v2/stats",
-      "destination": "/v2/stats.html"
-    },
-    {
-      "source": "/v2/about",
-      "destination": "/v2/about.html"
-    },
-    {
-      "source": "/v2/legal-cases",
-      "destination": "/v2/legal_cases.html"
-    },
-    {
-      "source": "/v2/legal_cases",
-      "destination": "/v2/legal_cases.html"
-    },
-    {
-      "source": "/v2/jurisdictions",
-      "destination": "/v2/jurisdictions.html"
-    },
-    {
-      "source": "/v2/report",
-      "destination": "/v2/report.html"
-    },
-    {
-      "source": "/",
-      "destination": "/visualizations/index.html"
-    },
-    {
-      "source": "/home",
-      "destination": "/visualizations/index.html"
-    },
-    {
-      "source": "/home.html",
-      "destination": "/visualizations/index.html"
-    },
-    {
-      "source": "/map",
-      "destination": "/visualizations/index.html"
-    },
-    {
-      "source": "/map.html",
-      "destination": "/visualizations/index.html"
-    },
-    {
-      "source": "/index.html",
-      "destination": "/visualizations/index.html"
-    },
-    {
-      "source": "/monitor",
-      "destination": "/visualizations/monitoring.html"
-    },
-    {
-      "source": "/monitoring",
-      "destination": "/visualizations/monitoring.html"
-    }
+    { "source": "/",                "destination": "/map.html" },
+    { "source": "/map",             "destination": "/map.html" },
+    { "source": "/stats",           "destination": "/stats.html" },
+    { "source": "/about",           "destination": "/about.html" },
+    { "source": "/legal-cases",     "destination": "/legal_cases.html" },
+    { "source": "/legal_cases",     "destination": "/legal_cases.html" },
+    { "source": "/jurisdictions",   "destination": "/jurisdictions.html" },
+    { "source": "/report",          "destination": "/report.html" },
+    { "source": "/v2",              "destination": "/map.html" },
+    { "source": "/v2/",             "destination": "/map.html" },
+    { "source": "/v2/map",          "destination": "/map.html" },
+    { "source": "/v2/map.html",     "destination": "/map.html" },
+    { "source": "/v2/stats",        "destination": "/stats.html" },
+    { "source": "/v2/stats.html",   "destination": "/stats.html" },
+    { "source": "/v2/about",        "destination": "/about.html" },
+    { "source": "/v2/about.html",   "destination": "/about.html" },
+    { "source": "/v2/legal-cases",  "destination": "/legal_cases.html" },
+    { "source": "/v2/legal_cases",  "destination": "/legal_cases.html" },
+    { "source": "/v2/legal_cases.html", "destination": "/legal_cases.html" },
+    { "source": "/v2/jurisdictions","destination": "/jurisdictions.html" },
+    { "source": "/v2/jurisdictions.html", "destination": "/jurisdictions.html" },
+    { "source": "/v2/report",       "destination": "/report.html" },
+    { "source": "/v2/report.html",  "destination": "/report.html" },
+    { "source": "/v2/data/:file*",  "destination": "/data/:file*" },
+    { "source": "/v2/vendor/:file*","destination": "/vendor/:file*" }
   ],
   "headers": [
     {
-      "source": "/(.*\\.html)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/v2/data/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=60, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/v2/(.*\\.css)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=300, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/v2/(.*\\.js)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=300, must-revalidate"
-        }
-      ]
-    },
-    {
       "source": "/(.*)",
       "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=3600"
-        }
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    },
+    {
+      "source": "/(.*\\.js)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(.*\\.css)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=300, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/data/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=60, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(.*\\.html)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
     }
   ]

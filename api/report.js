@@ -1,11 +1,11 @@
 // Incidex community reporting endpoint.
 //
-// Accepts JSON POSTs from v2/report.html, validates them, and creates a
+// Accepts JSON POSTs from report.html, validates them, and creates a
 // GitHub issue in incidexau-source/Incidex.
 //
 // Two tracks:
 //   - "documented" => requires source URL(s); label 'community-report'.
-//                     Reviewer extracts into v2/data/incidents.csv.
+//                     Reviewer extracts into data/incidents.csv.
 //   - "anecdotal"  => witness/experiential account, URL optional;
 //                     label 'anecdotal-report'. Does NOT go on the map.
 //                     Feeds the "what the map doesn't show" counter.
@@ -74,7 +74,7 @@ function formatDocumentedBody(payload, urls, meta) {
   return [
     "## Documented incident — community submission",
     "",
-    "**Submitted via** incidex.org/v2/report",
+    "**Submitted via** incidex.org/report",
     `**Received** ${meta.received_at}`,
     "**Track:** `documented` — eligible for the map after review.",
     "",
@@ -99,9 +99,9 @@ function formatDocumentedBody(payload, urls, meta) {
     "",
     "### Reviewer checklist",
     "- [ ] At least one source is from a trustworthy outlet (mainstream media, court record, parliamentary report, verified community reporting outlet).",
-    "- [ ] Incident passes the scope rule in `v2/SCHEMA.md`.",
-    "- [ ] Not already in `v2/data/incidents.csv`.",
-    "- [ ] If accepted: run `python3 v2/scripts/add.py <source-url>` and commit the new row. Close this issue.",
+    "- [ ] Incident passes the scope rule in `SCHEMA.md`.",
+    "- [ ] Not already in `data/incidents.csv`.",
+    "- [ ] If accepted: run `python3 scripts/add.py <source-url>` and commit the new row. Close this issue.",
     "- [ ] If rejected: comment the reason, then close.",
   ].join("\n");
 }
@@ -114,7 +114,7 @@ function formatAnecdotalBody(payload, urls, meta) {
   return [
     "## Anecdotal / witness account — community submission",
     "",
-    "**Submitted via** incidex.org/v2/report",
+    "**Submitted via** incidex.org/report",
     `**Received** ${meta.received_at}`,
     "**Track:** `anecdotal` — does NOT go on the map. Counts toward the \"what the map doesn't show\" statistic.",
     "**Consent recorded:** reporter ticked the consent box confirming they understand how this will be handled and have not named an alleged perpetrator.",
