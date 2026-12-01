@@ -45,6 +45,44 @@
         { "area": "Hurlstone Park", "state": "NSW", "count":  9, "latitude": -33.9091, "longitude": 151.1209 },
         { "area": "Redfern",        "state": "NSW", "count":  9, "latitude": -33.8938, "longitude": 151.2054 }
       ]
+    },
+    {
+      "id": "vic-police-app-attacks-2024-2025",
+      "label": "Vic Police — app-facilitated anti-LGBTIQA+ offences 2024–25",
+      "jurisdiction": "VIC",
+      "source": "Victoria Police, reported to the Victorian Parliament's Legislative Council Legal and Social Issues Committee inquiry into anti-LGBTQIA+ hate crimes",
+      "source_url": "https://www.parliament.vic.gov.au/news/society/hate-crimes/",
+      "source_type": "inquiry_submission",
+      "released": "2026-09-08",
+      "period_start": "2024-01-01",
+      "period_end": "2025-10-31",
+      "offence_type": "App-facilitated offences targeting LGBTQIA+ community members",
+      "total": 95,
+      "notes": "The 95-offence figure is a statewide total and no per-suburb breakdown has been published. Victoria Police has publicly named five LGAs where incidents occurred: Manningham, Casey, Hume, Moorabbin (City of Kingston) and Knox. Marker is placed on metropolitan Melbourne; the five named LGAs are listed in Areas below with the statewide total divided evenly across them (nominal — not actual per-LGA counts). Investigation is ongoing and arrest totals have grown — Victoria Police reported ~35 arrests by May 2025 and ~50 arrests statewide by November 2026. Offences include physical and verbal assault, robbery, extortion, and filming/sharing of attacks via digital platforms.",
+      "areas": [
+        { "area": "Manningham",          "state": "VIC", "count": 19, "latitude": -37.7797, "longitude": 145.1830 },
+        { "area": "Casey",               "state": "VIC", "count": 19, "latitude": -38.0570, "longitude": 145.3290 },
+        { "area": "Hume",                "state": "VIC", "count": 19, "latitude": -37.5500, "longitude": 144.9300 },
+        { "area": "Moorabbin (Kingston)","state": "VIC", "count": 19, "latitude": -37.9430, "longitude": 145.0430 },
+        { "area": "Knox",                "state": "VIC", "count": 19, "latitude": -37.8800, "longitude": 145.2370 }
+      ]
+    },
+    {
+      "id": "vic-csa-prejudice-sexual-orientation-2020",
+      "label": "Vic CSA — prejudice-motivated crime (sexual orientation) 2020",
+      "jurisdiction": "VIC",
+      "source": "Victoria Crime Statistics Agency, reported by Star Observer (CSA stopped publishing this series after 2020)",
+      "source_url": "https://www.starobserver.com.au/news/victoria-records-spike-in-gay-hate-crimes-in-2020/201820",
+      "source_type": "official_report",
+      "released": "2021-03-01",
+      "period_start": "2020-01-01",
+      "period_end": "2020-12-31",
+      "offence_type": "Offences coded as prejudice-motivated by sexual orientation",
+      "total": 148,
+      "notes": "Statewide total only — no LGA breakdown in the public release. CSA has not published the sexual-orientation prejudice-motivated series since 2020, having judged the recording not of sufficient quality for release because the modus-operandi 'prejudice motivation' code is not a mandatory field and is often left blank by officers. 2019 comparison: 121 offences. Spike partly attributed to victims being at home more during 2020 lockdowns (~101 of the 148 cases were recorded in the April–June and July–September quarters). Marker is placed on Melbourne CBD as a notional centroid for the statewide figure; this is not a suburb-level count.",
+      "areas": [
+        { "area": "Victoria (statewide)", "state": "VIC", "count": 148, "latitude": -37.8136, "longitude": 144.9631 }
+      ]
     }
   ]
 }
