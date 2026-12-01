@@ -4,56 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Legal cases · Incidex</title>
-<meta name="description" content="Civil legal cases related to anti-LGBTIQ conduct in Australia — vilification, defamation, and related rulings.">
+<meta name="description" content="Landmark legal cases that have shaped LGBTIQ+ rights in Australia — Federal Court, High Court, Family Court, tribunals, and more.">
 <link rel="icon" type="image/png" href="https://i.imgur.com/ADGaqk0.png">
 <link rel="stylesheet" href="styles.css">
 <style>
-  .cases { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+
+  .lead-note {
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--fg-muted);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin: 16px 0 24px;
+    line-height: 1.6;
+  }
+
+  /* Filter chips */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 12px;
+    align-items: center;
+  }
+  .filter-bar input[type="search"] {
+    padding: 8px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    flex: 1;
+    min-width: 200px;
+    max-width: 320px;
+  }
+  .filter-bar select {
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  .cases { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
   .case {
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px 18px;
+    padding: 12px 16px;
   }
   .case summary {
     cursor: pointer;
     list-style: none;
     display: grid;
-    grid-template-columns: 110px 1fr auto;
+    grid-template-columns: 70px 1fr auto auto;
     gap: 12px;
     align-items: baseline;
   }
   .case summary::-webkit-details-marker { display: none; }
-  .case summary::before {
-    content: "▸";
-    color: var(--fg-soft);
-    display: inline-block;
-    transition: transform 0.15s;
-    position: absolute;
-    margin-left: -14px;
-  }
-  .case[open] summary::before { transform: rotate(90deg); }
-  .case .date {
+  .case .year {
     font-variant-numeric: tabular-nums;
     color: var(--fg-muted);
     font-size: 13px;
+    font-weight: 600;
   }
   .case .title {
     font-weight: 600;
-    font-size: 15px;
+    font-size: 14px;
     line-height: 1.35;
+    color: var(--fg);
   }
-  .case .tag {
+  .case .court-pill, .case .outcome-pill {
     font-size: 11px;
     padding: 2px 8px;
     border-radius: 999px;
     border: 1px solid var(--border);
     color: var(--fg-muted);
     white-space: nowrap;
-    text-transform: lowercase;
   }
-  .case .tag.vilification_civil { border-color: var(--sev-medium); color: var(--sev-medium); }
-  .case .tag.defamation         { border-color: var(--sev-high); color: var(--sev-high); }
+  .case .outcome-pill.won     { border-color: #16a34a; color: #16a34a; }
+  .case .outcome-pill.lost    { border-color: #b42318; color: #b42318; }
+  .case .outcome-pill.ongoing { border-color: #d97706; color: #d97706; }
+  .case .outcome-pill.mixed   { border-color: var(--sev-medium); color: var(--sev-medium); }
+  .case .outcome-pill.other   { border-color: var(--border-strong); color: var(--fg-muted); }
   .case .body {
     display: grid;
     grid-template-columns: 110px 1fr;
@@ -63,27 +106,81 @@
     border-top: 1px solid var(--border);
     font-size: 13px;
   }
-  .case .body dt {
-    color: var(--fg-muted);
-    font-weight: 500;
-  }
+  .case .body dt { color: var(--fg-muted); font-weight: 500; }
   .case .body dd { margin: 0; color: var(--fg); }
   .case .body dd a { word-break: break-word; }
-  .lead-note {
-    background: var(--bg-alt);
-    border-left: 3px solid var(--accent);
-    padding: 12px 16px;
-    font-size: 13px;
-    color: var(--fg-muted);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    margin: 16px 0 24px;
-  }
+
   @media (max-width: 600px) {
     .case summary { grid-template-columns: 1fr auto; }
-    .case summary .date { grid-column: 1 / -1; }
+    .case summary .year { grid-column: 1 / -1; }
+    .case summary .court-pill, .case summary .outcome-pill { grid-column: 2; }
     .case .body { grid-template-columns: 1fr; gap: 4px 0; }
     .case .body dt { margin-top: 8px; }
   }
+
+  /* Year timeline histogram */
+  .year-bars {
+    display: flex; align-items: flex-end;
+    gap: 2px; height: 120px; padding: 8px 0;
+    overflow-x: auto;
+  }
+  .year-bars .yb {
+    flex: 1 1 10px; min-width: 10px;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+    position: relative;
+    opacity: 0.85;
+  }
+  .year-bars .yb:hover { opacity: 1; }
+  .year-bars .yb .tip {
+    position: absolute; bottom: 100%; left: 50%;
+    transform: translateX(-50%);
+    background: var(--fg); color: var(--bg);
+    padding: 3px 6px; border-radius: 3px;
+    font-size: 11px; white-space: nowrap;
+    opacity: 0; pointer-events: none;
+    margin-bottom: 4px;
+  }
+  .year-bars .yb:hover .tip { opacity: 1; }
+  .year-axis {
+    display: flex; gap: 2px;
+    font-size: 10px; color: var(--fg-soft);
+    margin-top: 4px;
+  }
+  .year-axis span {
+    flex: 1 1 10px; min-width: 10px;
+    text-align: center;
+  }
+
+  /* Stacked bar (outcomes by court) */
+  .stack-row {
+    display: grid;
+    grid-template-columns: 200px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 13px;
+  }
+  .stack-row .label { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stack-row .stack { display: flex; height: 14px; background: var(--bg-alt); border-radius: 6px; overflow: hidden; width: 100%; }
+  .stack-row .stack .seg { height: 100%; }
+  .stack-row .stack .seg.won     { background: #16a34a; }
+  .stack-row .stack .seg.lost    { background: #b42318; }
+  .stack-row .stack .seg.ongoing { background: #d97706; }
+  .stack-row .stack .seg.mixed   { background: var(--sev-medium); }
+  .stack-row .stack .seg.other   { background: var(--fg-soft); }
+  .stack-row .n { font-variant-numeric: tabular-nums; color: var(--fg); font-weight: 600; min-width: 40px; text-align: right; }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--fg-muted);
+    margin-top: 10px;
+  }
+  .legend-row span { display: inline-flex; align-items: center; gap: 4px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
 </style>
 </head>
 <body>
@@ -100,31 +197,87 @@
 </nav>
 
 <main class="page">
-  <h1>Legal cases</h1>
-  <p class="lead">
-    Civil legal proceedings in Australia that relate to anti-LGBTIQ conduct —
-    vilification findings, defamation actions, discrimination complaints and
-    related rulings.
+  <h1>Landmark legal cases</h1>
+  <p class="lead" id="lead">
+    Legal matters in Australia that have shaped — or tested — the rights of
+    LGBTIQ+ people. Civil vilification, discrimination, family law,
+    immigration, constitutional challenges and more.
   </p>
 
   <div class="lead-note">
-    These matters sit alongside the incidents on the map but under a separate
-    framework. They are civil or regulatory, not criminal, so they do not
-    appear as pins on the <a href="map.html">map</a>. Criminal convictions
-    under hate-speech or incitement laws (such as NSW section 93Z) stay with
-    the incidents dataset. See the <a href="about.html#what-counts">About
-    page</a> for the full scope rule.
+    This page sits alongside the incidents on the <a href="map.html">map</a>
+    but under a separate framework. Most entries here are civil or
+    administrative, not criminal, so they do not appear as pins on the map.
+    Criminal convictions under hate-speech or incitement laws (such as NSW
+    section 93Z) stay with the incidents dataset. See the
+    <a href="about.html#what-counts">About page</a> for the full scope rule.
   </div>
 
+  <div class="stat-grid" id="totals"></div>
+
+  <div class="two-col" style="margin-top:20px">
+    <div class="card">
+      <h2 style="margin-top:0">Cases by year</h2>
+      <div class="year-bars" id="year-bars"></div>
+      <div class="year-axis" id="year-axis"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Key issues</h2>
+      <p class="note" style="margin:0 0 8px; color:var(--fg-soft); font-size:12px">A single case can carry several issues.</p>
+      <div id="by-issue"></div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:16px">
+    <div class="card">
+      <h2 style="margin-top:0">Outcomes by court</h2>
+      <div id="by-court"></div>
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:#16a34a"></span>Won</span>
+        <span><span class="legend-dot" style="background:#b42318"></span>Lost</span>
+        <span><span class="legend-dot" style="background:#d97706"></span>Ongoing</span>
+        <span><span class="legend-dot" style="background:var(--sev-medium)"></span>Mixed</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Win rate by decade</h2>
+      <p class="note" style="margin:0 0 8px; color:var(--fg-soft); font-size:12px">Share of resolved cases (excluding ongoing) that were won.</p>
+      <div id="by-decade"></div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:32px">All cases</h2>
+  <div class="filter-bar">
+    <input type="search" id="search" placeholder="Search case name, court, summary…" aria-label="Search">
+    <select id="f-outcome" aria-label="Filter by outcome">
+      <option value="">All outcomes</option>
+      <option value="won">Won only</option>
+      <option value="lost">Lost only</option>
+      <option value="ongoing">Ongoing only</option>
+      <option value="mixed">Mixed only</option>
+    </select>
+    <select id="f-type" aria-label="Filter by case type">
+      <option value="">All case types</option>
+      <option value="family_law">Family law</option>
+      <option value="discrimination">Discrimination</option>
+      <option value="vilification_civil">Vilification (civil)</option>
+      <option value="immigration">Immigration</option>
+      <option value="constitutional">Constitutional</option>
+      <option value="administrative">Administrative</option>
+      <option value="criminal">Criminal</option>
+      <option value="defamation">Defamation</option>
+      <option value="other">Other</option>
+    </select>
+    <span id="count" style="color:var(--fg-muted); font-size:13px"></span>
+  </div>
   <div class="cases" id="cases">
     <p style="color:var(--fg-muted); font-size:13px">Loading…</p>
   </div>
 
   <p class="note" style="margin-top:32px; font-size:12px; color:var(--fg-soft)">
-    Dataset: <code>v2/data/legal_cases.csv</code>. Early days — this page is
-    small to start. Contributions by email to
-    <a href="mailto:incidexau@gmail.com">incidexau@gmail.com</a> with a case
-    name and a trustworthy source.
+    Dataset: <code>v2/data/legal_cases.csv</code>. Adapted from the Incidex landmark cases
+    dataset and the v2 vilification tracker. Contributions by email to
+    <a href="mailto:incidexau@gmail.com">incidexau@gmail.com</a> with a case name and a trustworthy source.
   </p>
 </main>
 
@@ -136,66 +289,219 @@
 <script src="vendor/papaparse.min.js"></script>
 <script>
   const CASE_TYPE_LABEL = {
-    vilification_civil: "Civil vilification",
-    defamation: "Defamation",
+    family_law: "Family law",
     discrimination: "Discrimination",
+    vilification_civil: "Vilification (civil)",
+    immigration: "Immigration",
+    constitutional: "Constitutional",
+    administrative: "Administrative",
+    criminal: "Criminal",
+    defamation: "Defamation",
     other: "Other civil",
   };
-  const IDENTITY_LABEL = {
-    gay_man: "Gay man", lesbian: "Lesbian", bisexual: "Bisexual",
-    trans_woman: "Trans woman", trans_man: "Trans man",
-    non_binary: "Non-binary", intersex: "Intersex",
-    lgbtiq_general: "LGBTIQ (general)", unknown: "Unknown",
+  const OUTCOME_LABEL = {
+    won: "Won",
+    lost: "Lost",
+    ongoing: "Ongoing",
+    mixed: "Mixed",
+    other: "Other",
+  };
+  const COURT_SHORT = {
+    "Federal Court": "Federal Court",
+    "Federal Court of Australia": "Federal Court",
+    "Full Federal Court": "Full Federal Court",
+    "High Court": "High Court",
+    "Family Court": "Family Court",
+    "Full Family Court": "Family Court (Full)",
+    "Victorian Court of Appeal": "VIC Court of Appeal",
+    "Victorian Supreme Court": "VIC Supreme Court",
+    "Victorian Civil and Administrative Tribunal": "VCAT",
+    "NSW Supreme Court": "NSW Supreme Court",
+    "NSW Equal Opportunity Tribunal": "NSW EOT",
+    "NSW Administrative Decisions Tribunal": "NSW ADT",
+    "NSW Children's Court": "NSW Children's Court",
+    "Queensland Supreme Court": "QLD Supreme Court",
+    "Queensland Civil and Administrative Tribunal": "QCAT",
+    "Queensland Civil and Administrative Appeal Tribunal": "QCAT Appeal",
+    "UN Human Rights Committee": "UN HRC",
+    "Special Commission of Inquiry": "Special Commission",
   };
 
   function escapeHtml(s) {
     return (s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
   }
-  function hostOf(url) {
-    try { return new URL(url).hostname.replace("www.", ""); } catch { return url; }
-  }
+  function parseList(s) { return (s || "").split(";").map(x => x.trim()).filter(Boolean); }
+  function hostOf(url) { try { return new URL(url).hostname.replace("www.", ""); } catch { return url; } }
+  function shortCourt(c) { return COURT_SHORT[c] || c; }
 
   async function load() {
     const res = await fetch("data/legal_cases.csv");
     const text = await res.text();
     const rows = Papa.parse(text, { header: true, skipEmptyLines: true }).data;
-    rows.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
-    const container = document.getElementById("cases");
-    if (!rows.length) {
-      container.innerHTML = `<p style="color:var(--fg-muted); font-size:13px">No cases recorded yet.</p>`;
-      return;
+    const total = rows.length;
+    const outcomes = { won: 0, lost: 0, ongoing: 0, mixed: 0, other: 0 };
+    for (const r of rows) {
+      const o = r.outcome_tag || "other";
+      outcomes[o in outcomes ? o : "other"]++;
     }
 
-    container.innerHTML = rows.map(r => {
-      const sources = (r.sources || "").split(";").map(s => s.trim()).filter(Boolean);
-      const typeLabel = CASE_TYPE_LABEL[r.case_type] || r.case_type;
-      const identity = IDENTITY_LABEL[r.target_identity] || r.target_identity;
+    document.getElementById("totals").innerHTML = `
+      <div class="stat"><div class="n">${total}</div><div class="l">Total cases</div></div>
+      <div class="stat"><div class="n" style="color:#16a34a">${outcomes.won}</div><div class="l">Won</div></div>
+      <div class="stat"><div class="n" style="color:#b42318">${outcomes.lost}</div><div class="l">Lost</div></div>
+      <div class="stat"><div class="n" style="color:#d97706">${outcomes.ongoing}</div><div class="l">Ongoing</div></div>
+      <div class="stat"><div class="n" style="color:var(--sev-medium)">${outcomes.mixed}</div><div class="l">Mixed</div></div>
+    `;
+
+    // Cases by year
+    const yearCount = {};
+    let yMin = 9999, yMax = 0;
+    for (const r of rows) {
+      const y = Number((r.date || "").slice(0, 4));
+      if (y) { yearCount[y] = (yearCount[y] || 0) + 1; yMin = Math.min(yMin, y); yMax = Math.max(yMax, y); }
+    }
+    const years = [];
+    for (let y = yMin; y <= yMax; y++) years.push(y);
+    const peak = Math.max(...Object.values(yearCount), 1);
+    document.getElementById("year-bars").innerHTML = years.map(y => `
+      <div class="yb" style="height:${((yearCount[y] || 0) / peak * 100).toFixed(1)}%">
+        <span class="tip">${y}: ${yearCount[y] || 0}</span>
+      </div>
+    `).join("");
+    document.getElementById("year-axis").innerHTML = years.map(y =>
+      `<span>${y % 5 === 0 ? y : ""}</span>`
+    ).join("");
+
+    // Key issues
+    const issueCount = {};
+    for (const r of rows) {
+      for (const k of parseList(r.key_issues)) {
+        const key = k.toLowerCase();
+        issueCount[key] = (issueCount[key] || 0) + 1;
+      }
+    }
+    const issuesSorted = Object.entries(issueCount).sort((a, b) => b[1] - a[1]).slice(0, 12);
+    const issuePeak = Math.max(...issuesSorted.map(d => d[1]), 1);
+    document.getElementById("by-issue").innerHTML = issuesSorted.map(([k, n]) => `
+      <div class="bar-row">
+        <span class="label">${escapeHtml(k)}</span>
+        <span class="track"><span class="fill" style="width:${(n / issuePeak * 100).toFixed(1)}%"></span></span>
+        <span class="n">${n}</span>
+      </div>
+    `).join("");
+
+    // Outcomes by court — top N courts, stacked
+    const courtOutcomes = {};
+    for (const r of rows) {
+      const c = shortCourt(r.court || "");
+      if (!c) continue;
+      courtOutcomes[c] ||= { won: 0, lost: 0, ongoing: 0, mixed: 0, other: 0, total: 0 };
+      const o = r.outcome_tag || "other";
+      courtOutcomes[c][o in courtOutcomes[c] ? o : "other"]++;
+      courtOutcomes[c].total++;
+    }
+    const courtRows = Object.entries(courtOutcomes)
+      .sort((a, b) => b[1].total - a[1].total)
+      .slice(0, 10);
+    document.getElementById("by-court").innerHTML = courtRows.map(([c, data]) => {
+      const segs = ["won", "lost", "ongoing", "mixed", "other"].map(k =>
+        data[k] ? `<span class="seg ${k}" style="width:${(data[k] / data.total * 100).toFixed(1)}%" title="${OUTCOME_LABEL[k]}: ${data[k]}"></span>` : ""
+      ).join("");
       return `
-        <details class="case">
-          <summary>
-            <span class="date">${r.date || ""}</span>
-            <span class="title">${escapeHtml(r.title)}</span>
-            <span class="tag ${r.case_type}">${escapeHtml(typeLabel)}</span>
-          </summary>
-          <dl class="body">
-            <dt>Court</dt><dd>${escapeHtml(r.court || "—")}</dd>
-            <dt>Parties</dt><dd>${escapeHtml(r.parties || "—")}</dd>
-            <dt>Target identity</dt><dd>${escapeHtml(identity)}</dd>
-            <dt>Outcome</dt><dd>${escapeHtml(r.outcome || "—")}</dd>
-            <dt>Summary</dt><dd>${escapeHtml(r.summary || "—")}</dd>
-            <dt>Sources</dt><dd>${sources.length
-              ? sources.map(u => `<a href="${u}" target="_blank" rel="noopener">${escapeHtml(hostOf(u))}</a>`).join(" · ")
-              : "—"}</dd>
-          </dl>
-        </details>
+        <div class="stack-row">
+          <span class="label">${escapeHtml(c)}</span>
+          <span class="stack">${segs}</span>
+          <span class="n">${data.total}</span>
+        </div>
       `;
     }).join("");
+
+    // Win rate by decade
+    const decades = {};
+    for (const r of rows) {
+      const y = Number((r.date || "").slice(0, 4));
+      if (!y) continue;
+      const decade = `${Math.floor(y / 10) * 10}s`;
+      decades[decade] ||= { total: 0, resolved: 0, won: 0 };
+      decades[decade].total++;
+      if (r.outcome_tag !== "ongoing") {
+        decades[decade].resolved++;
+        if (r.outcome_tag === "won") decades[decade].won++;
+      }
+    }
+    const decadesSorted = Object.entries(decades).sort((a, b) => a[0].localeCompare(b[0]));
+    const winRatePeak = Math.max(...decadesSorted.map(([, d]) => d.resolved ? d.won / d.resolved : 0), 0.01);
+    document.getElementById("by-decade").innerHTML = decadesSorted.map(([d, data]) => {
+      const rate = data.resolved ? data.won / data.resolved : 0;
+      const pctLabel = data.resolved ? `${Math.round(rate * 100)}%` : "—";
+      return `
+        <div class="bar-row">
+          <span class="label">${escapeHtml(d)}</span>
+          <span class="track"><span class="fill" style="width:${(rate / winRatePeak * 100).toFixed(1)}%; background:#16a34a"></span></span>
+          <span class="n">${pctLabel} <span style="color:var(--fg-soft); font-weight:500">(${data.won}/${data.resolved})</span></span>
+        </div>
+      `;
+    }).join("");
+
+    // Render list
+    const container = document.getElementById("cases");
+    const searchEl = document.getElementById("search");
+    const outcomeEl = document.getElementById("f-outcome");
+    const typeEl = document.getElementById("f-type");
+    const countEl = document.getElementById("count");
+
+    function matches(r) {
+      if (outcomeEl.value && r.outcome_tag !== outcomeEl.value) return false;
+      if (typeEl.value && r.case_type !== typeEl.value) return false;
+      const q = searchEl.value.trim().toLowerCase();
+      if (q) {
+        const haystack = `${r.title} ${r.court} ${r.summary} ${r.significance} ${r.key_issues}`.toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function render() {
+      const visible = rows.filter(matches);
+      visible.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      countEl.textContent = `${visible.length} of ${rows.length} cases`;
+      container.innerHTML = visible.length ? visible.map(r => {
+        const year = (r.date || "").slice(0, 4);
+        const outcome = r.outcome_tag || "other";
+        const sources = (r.sources || "").split(";").map(s => s.trim()).filter(Boolean);
+        return `
+          <details class="case">
+            <summary>
+              <span class="year">${year}</span>
+              <span class="title">${escapeHtml(r.title)}</span>
+              <span class="court-pill">${escapeHtml(shortCourt(r.court))}</span>
+              <span class="outcome-pill ${outcome}">${OUTCOME_LABEL[outcome] || outcome}</span>
+            </summary>
+            <dl class="body">
+              <dt>Court</dt><dd>${escapeHtml(r.court || "—")}</dd>
+              ${r.location ? `<dt>Location</dt><dd>${escapeHtml(r.location)}</dd>` : ""}
+              ${r.key_issues ? `<dt>Key issues</dt><dd>${parseList(r.key_issues).map(i => `<span class="chip" style="margin-right:4px">${escapeHtml(i)}</span>`).join("")}</dd>` : ""}
+              <dt>Case type</dt><dd>${escapeHtml(CASE_TYPE_LABEL[r.case_type] || r.case_type)}</dd>
+              <dt>Outcome</dt><dd>${escapeHtml(r.outcome_text || OUTCOME_LABEL[outcome])}</dd>
+              ${r.summary ? `<dt>Summary</dt><dd>${escapeHtml(r.summary)}</dd>` : ""}
+              ${r.significance ? `<dt>Significance</dt><dd>${escapeHtml(r.significance)}</dd>` : ""}
+              ${sources.length ? `<dt>Sources</dt><dd>${sources.map(u => `<a href="${u}" target="_blank" rel="noopener">${escapeHtml(hostOf(u))}</a>`).join(" · ")}</dd>` : ""}
+            </dl>
+          </details>
+        `;
+      }).join("") : `<p style="color:var(--fg-muted); font-size:13px">No cases match these filters.</p>`;
+    }
+
+    searchEl.addEventListener("input", render);
+    outcomeEl.addEventListener("change", render);
+    typeEl.addEventListener("change", render);
+    render();
   }
 
   load().catch(err => {
     document.getElementById("cases").innerHTML =
-      `<p style="color:var(--sev-high); font-size:13px">Failed to load data: ${escapeHtml(err.message)}</p>`;
+      `<p style="color:#b42318; font-size:13px">Failed to load data: ${escapeHtml(err.message)}</p>`;
     console.error(err);
   });
 </script>
