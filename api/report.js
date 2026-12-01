@@ -1,20 +1,24 @@
 // Incidex community reporting endpoint.
 //
 // Accepts JSON POSTs from v2/report.html, validates them, and creates a
-// GitHub issue in incidexau-source/Incidex tagged 'community-report'. A
-// human reviews the issue and (if accepted) runs scripts/add.py on the
-// source URL to extract the incident into v2/data/incidents.csv.
+// GitHub issue in incidexau-source/Incidex.
 //
-// Required env: GITHUB_TOKEN
-//   Fine-grained PAT, scope = this repo only, perms = Issues: write.
-//   Set in Vercel: Project Settings -> Environment Variables.
+// Two tracks:
+//   - "documented" => requires source URL(s); label 'community-report'.
+//                     Reviewer extracts into v2/data/incidents.csv.
+//   - "anecdotal"  => witness/experiential account, URL optional;
+//                     label 'anecdotal-report'. Does NOT go on the map.
+//                     Feeds the "what the map doesn't show" counter.
 //
-// Spam defence: honeypot field. If filled, we return success without
-// creating an issue (silent reject). More elaborate measures (Cloudflare
-// Turnstile, rate limiting) can be layered on later.
+// Required env: GITHUB_TOKEN (fine-grained PAT, Issues: write on this repo)
+//
+// Spam defence: honeypot. Honeypot-filled submissions return success
+// silently without creating an issue.
 
 const REPO = "incidexau-source/Incidex";
-const LABELS = ["community-report"];
+const LABEL_DOCUMENTED = "community-report";
+const LABEL_ANECDOTAL  = "anecdotal-report";
+
 const MAX_LEN = {
   title: 200,
   description: 2000,
@@ -23,6 +27,7 @@ const MAX_LEN = {
   email: 200,
   sources: 2000,
 };
+const MIN_DESCRIPTION = { documented: 20, anecdotal: 40 };
 
 function clampString(value, max) {
   if (typeof value !== "string") return "";
@@ -42,51 +47,7 @@ function extractUrls(sources) {
 }
 
 function escapeMarkdown(s) {
-  // Escape only characters that would damage layout — pipes, backticks.
-  // Line breaks preserved. GitHub renders user content as markdown, so we
-  // sandbox free-text within quote blocks or code spans where appropriate.
   return String(s || "").replace(/[`<>]/g, c => ({ "`": "\\`", "<": "&lt;", ">": "&gt;" })[c]);
-}
-
-function formatIssueBody(payload, urls, meta) {
-  const descriptionBlock = payload.description
-    ? payload.description.split(/\r?\n/).map(line => `> ${escapeMarkdown(line)}`).join("\n")
-    : "> _(no description provided)_";
-
-  return [
-    "## Community-submitted incident report",
-    "",
-    "**Submitted via** incidex.org/v2/report",
-    `**Received** ${meta.received_at}`,
-    "",
-    "### Sources",
-    urls.length
-      ? urls.map(u => `- ${u}`).join("\n")
-      : "_(no sources provided)_",
-    "",
-    "### Reported date of incident",
-    payload.date_text ? escapeMarkdown(payload.date_text) : "_(not provided)_",
-    "",
-    "### Reported location",
-    payload.location ? escapeMarkdown(payload.location) : "_(not provided)_",
-    "",
-    "### Description (as entered by reporter)",
-    descriptionBlock,
-    "",
-    "### Follow-up contact",
-    payload.email
-      ? `Reporter left email: \`${escapeMarkdown(payload.email)}\` (reporter consented to follow-up).`
-      : "_(reporter did not leave contact details)_",
-    "",
-    "---",
-    "",
-    "### Reviewer checklist",
-    "- [ ] At least one source is from a trustworthy outlet (mainstream media, court record, parliamentary report, verified community reporting outlet).",
-    "- [ ] Incident passes the scope rule in `v2/SCHEMA.md` (criminal/physically threatening + anti-LGBTIQ hostility evidenced).",
-    "- [ ] Not already documented in `v2/data/incidents.csv` (search by URL or location+date).",
-    "- [ ] If accepted: run `python3 v2/scripts/add.py <source-url>` to extract into the dataset.",
-    "- [ ] If rejected: comment with the reason before closing.",
-  ].join("\n");
 }
 
 function readJsonBody(req) {
@@ -105,6 +66,87 @@ function readJsonBody(req) {
   });
 }
 
+function formatDocumentedBody(payload, urls, meta) {
+  const description = payload.description
+    ? payload.description.split(/\r?\n/).map(line => `> ${escapeMarkdown(line)}`).join("\n")
+    : "> _(no description provided)_";
+
+  return [
+    "## Documented incident — community submission",
+    "",
+    "**Submitted via** incidex.org/v2/report",
+    `**Received** ${meta.received_at}`,
+    "**Track:** `documented` — eligible for the map after review.",
+    "",
+    "### Sources",
+    urls.map(u => `- ${u}`).join("\n"),
+    "",
+    "### Reported date of incident",
+    payload.date_text ? escapeMarkdown(payload.date_text) : "_(not provided)_",
+    "",
+    "### Reported location",
+    payload.location ? escapeMarkdown(payload.location) : "_(not provided)_",
+    "",
+    "### Description (as entered by reporter)",
+    description,
+    "",
+    "### Follow-up contact",
+    payload.email
+      ? `Reporter left email: \`${escapeMarkdown(payload.email)}\` (consented to follow-up).`
+      : "_(reporter did not leave contact details)_",
+    "",
+    "---",
+    "",
+    "### Reviewer checklist",
+    "- [ ] At least one source is from a trustworthy outlet (mainstream media, court record, parliamentary report, verified community reporting outlet).",
+    "- [ ] Incident passes the scope rule in `v2/SCHEMA.md`.",
+    "- [ ] Not already in `v2/data/incidents.csv`.",
+    "- [ ] If accepted: run `python3 v2/scripts/add.py <source-url>` and commit the new row. Close this issue.",
+    "- [ ] If rejected: comment the reason, then close.",
+  ].join("\n");
+}
+
+function formatAnecdotalBody(payload, urls, meta) {
+  const description = payload.description
+    ? payload.description.split(/\r?\n/).map(line => `> ${escapeMarkdown(line)}`).join("\n")
+    : "> _(no description provided)_";
+
+  return [
+    "## Anecdotal / witness account — community submission",
+    "",
+    "**Submitted via** incidex.org/v2/report",
+    `**Received** ${meta.received_at}`,
+    "**Track:** `anecdotal` — does NOT go on the map. Counts toward the \"what the map doesn't show\" statistic.",
+    "**Consent recorded:** reporter ticked the consent box confirming they understand how this will be handled and have not named an alleged perpetrator.",
+    "",
+    "### Related links (if any)",
+    urls.length ? urls.map(u => `- ${u}`).join("\n") : "_(no links provided)_",
+    "",
+    "### Reported date of incident",
+    payload.date_text ? escapeMarkdown(payload.date_text) : "_(not provided)_",
+    "",
+    "### Reported location",
+    payload.location ? escapeMarkdown(payload.location) : "_(not provided)_",
+    "",
+    "### Account (as entered by reporter)",
+    description,
+    "",
+    "### Follow-up contact",
+    payload.email
+      ? `Reporter left email: \`${escapeMarkdown(payload.email)}\` (consented to follow-up).`
+      : "_(anonymous submission; no contact details)_",
+    "",
+    "---",
+    "",
+    "### Reviewer checklist",
+    "- [ ] Account does not name an alleged perpetrator (redact if needed before accepting).",
+    "- [ ] Not a duplicate of an existing anecdotal report.",
+    "- [ ] Appears to be a genuine report (not spam / abuse / test).",
+    "- [ ] If accepted: close this issue (counter picks up all `anecdotal-report` issues).",
+    "- [ ] If rejected: remove the `anecdotal-report` label (so it isn't counted), comment the reason, and close.",
+  ].join("\n");
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Content-Type", "application/json");
 
@@ -121,12 +163,13 @@ module.exports = async function handler(req, res) {
     return res.end(JSON.stringify({ error: e.message }));
   }
 
-  // Honeypot — if the hidden field was filled, silently accept but don't
-  // forward. Bots see success; humans never fill it.
+  // Honeypot
   if (body && typeof body.website === "string" && body.website.trim() !== "") {
     res.statusCode = 200;
     return res.end(JSON.stringify({ ok: true }));
   }
+
+  const reportType = (body?.report_type === "anecdotal") ? "anecdotal" : "documented";
 
   const payload = {
     title:       clampString(body?.title, MAX_LEN.title),
@@ -135,21 +178,31 @@ module.exports = async function handler(req, res) {
     location:    clampString(body?.location, MAX_LEN.location),
     date_text:   clampString(body?.date_text, MAX_LEN.date_text),
     email:       clampString(body?.email, MAX_LEN.email),
+    consent:     body?.consent === true,
   };
 
   const urls = extractUrls(payload.sources);
 
-  if (urls.length === 0) {
+  // Validation
+  if (reportType === "documented" && urls.length === 0) {
     res.statusCode = 400;
     return res.end(JSON.stringify({
-      error: "At least one trustworthy source URL (link to news reporting, court record or official statement) is required.",
+      error: "Documented reports require at least one trustworthy source URL (link to news reporting, court record or official statement).",
     }));
   }
 
-  if (!payload.description || payload.description.length < 20) {
+  const minDesc = MIN_DESCRIPTION[reportType];
+  if (!payload.description || payload.description.length < minDesc) {
     res.statusCode = 400;
     return res.end(JSON.stringify({
-      error: "A description of at least 20 characters is required.",
+      error: `A description of at least ${minDesc} characters is required.`,
+    }));
+  }
+
+  if (reportType === "anecdotal" && !payload.consent) {
+    res.statusCode = 400;
+    return res.end(JSON.stringify({
+      error: "Anecdotal reports require you to tick the consent box confirming how the report will be handled.",
     }));
   }
 
@@ -161,11 +214,22 @@ module.exports = async function handler(req, res) {
     }));
   }
 
-  const issueTitle = payload.title
-    ? `[Report] ${payload.title}`
-    : `[Report] Community-submitted incident${payload.location ? ` — ${payload.location}` : ""}`;
+  const meta = { received_at: new Date().toISOString() };
+  let label, issueTitle, issueBody;
 
-  const issueBody = formatIssueBody(payload, urls, { received_at: new Date().toISOString() });
+  if (reportType === "anecdotal") {
+    label = LABEL_ANECDOTAL;
+    issueTitle = payload.title
+      ? `[Anecdotal] ${payload.title}`
+      : `[Anecdotal] Witness account${payload.location ? ` — ${payload.location}` : ""}`;
+    issueBody = formatAnecdotalBody(payload, urls, meta);
+  } else {
+    label = LABEL_DOCUMENTED;
+    issueTitle = payload.title
+      ? `[Report] ${payload.title}`
+      : `[Report] Community-submitted incident${payload.location ? ` — ${payload.location}` : ""}`;
+    issueBody = formatDocumentedBody(payload, urls, meta);
+  }
 
   try {
     const ghResponse = await fetch(`https://api.github.com/repos/${REPO}/issues`, {
@@ -180,7 +244,7 @@ module.exports = async function handler(req, res) {
       body: JSON.stringify({
         title: issueTitle.slice(0, 250),
         body: issueBody,
-        labels: LABELS,
+        labels: [label],
       }),
     });
 
@@ -199,6 +263,7 @@ module.exports = async function handler(req, res) {
       ok: true,
       issue_number: issue.number,
       issue_url: issue.html_url,
+      track: reportType,
     }));
   } catch (err) {
     console.error("Unexpected error", err);
