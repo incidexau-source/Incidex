@@ -32,7 +32,7 @@ from pathlib import Path
 from typing import Any
 
 REPO = Path(__file__).resolve().parents[1]
-CSV_PATH = REPO / "v2" / "data" / "incidents.csv"
+CSV_PATH = REPO / "data" / "incidents.csv"
 
 FIELDS = [
     "id", "title", "date", "location", "latitude", "longitude",
