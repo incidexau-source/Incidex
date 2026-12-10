@@ -9,18 +9,18 @@
 <meta property="og:description" content="Statistics on LGBTIQ+ hate crimes in Australia: thematic patterns, conviction rates, state breakdowns, and what the map doesn't show.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.incidex.org/stats.html">
-<meta property="og:image" content="https://www.incidex.org/og-image.png?v=20261201">
+<meta property="og:image" content="https://www.incidex.org/og-image.png?v=20261210">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Incidex — documenting LGBTIQ+ hate crimes in Australia">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Incidex — statistics">
 <meta name="twitter:description" content="Statistics on LGBTIQ+ hate crimes in Australia: thematic patterns, conviction rates, state breakdowns, and what the map doesn't show.">
-<meta name="twitter:image" content="https://www.incidex.org/og-image.png?v=20261201">
+<meta name="twitter:image" content="https://www.incidex.org/og-image.png?v=20261210">
 <meta name="twitter:image:alt" content="Incidex — documenting LGBTIQ+ hate crimes in Australia">
 <meta name="description" content="Statistics on LGBTIQ+ hate crimes in Australia: thematic patterns, conviction rates, state breakdowns, and what the map doesn't show.">
 <link rel="icon" type="image/png" href="https://i.imgur.com/ADGaqk0.png">
-<link rel="stylesheet" href="styles.css?v=20261201">
+<link rel="stylesheet" href="styles.css?v=20261210">
 <style>
   .two-col {
     display: grid;
@@ -95,8 +95,10 @@
 </nav>
 
 <main class="page">
-  <h1>Statistics</h1>
-  <p class="lead" id="lead">Loading data…</p>
+  <div class="hero">
+    <h1>Statistics</h1>
+    <p class="lead" id="lead">Loading data…</p>
+  </div>
 
   <div class="stat-grid" id="totals"></div>
 
@@ -205,7 +207,7 @@
   <span><a href="about.html">About</a> · <a href="map.html">Map</a></span>
 </footer>
 
-<script src="vendor/papaparse.min.js?v=20261201"></script>
+<script src="vendor/papaparse.min.js?v=20261210"></script>
 <script>
   const CONTEXT_LABEL = {
     dating_app_lure: "Dating-app lure",
@@ -278,7 +280,7 @@
   }
 
   async function load() {
-    const res = await fetch("data/incidents.csv?v=20261201");
+    const res = await fetch("data/incidents.csv?v=20261210");
     const text = await res.text();
     const rows = Papa.parse(text, { header: true, skipEmptyLines: true }).data;
 
@@ -429,8 +431,8 @@
     if (!container) return;
     try {
       const [aggRes, incRes] = await Promise.all([
-        fetch("data/aggregates.json?v=20261201"),
-        fetch("data/incidents.csv?v=20261201"),
+        fetch("data/aggregates.json?v=20261210"),
+        fetch("data/incidents.csv?v=20261210"),
       ]);
       if (!aggRes.ok) throw new Error("aggregates " + aggRes.status);
       if (!incRes.ok) throw new Error("incidents " + incRes.status);

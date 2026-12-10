@@ -9,18 +9,18 @@
 <meta property="og:description" content="61 landmark Australian legal cases that have shaped LGBTIQ+ rights: Federal Court, High Court, Family Court, tribunals, and more.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.incidex.org/legal_cases.html">
-<meta property="og:image" content="https://www.incidex.org/og-image.png?v=20261201">
+<meta property="og:image" content="https://www.incidex.org/og-image.png?v=20261210">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Incidex — documenting LGBTIQ+ hate crimes in Australia">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Incidex — landmark legal cases">
 <meta name="twitter:description" content="61 landmark Australian legal cases that have shaped LGBTIQ+ rights: Federal Court, High Court, Family Court, tribunals, and more.">
-<meta name="twitter:image" content="https://www.incidex.org/og-image.png?v=20261201">
+<meta name="twitter:image" content="https://www.incidex.org/og-image.png?v=20261210">
 <meta name="twitter:image:alt" content="Incidex — documenting LGBTIQ+ hate crimes in Australia">
 <meta name="description" content="61 landmark Australian legal cases that have shaped LGBTIQ+ rights: Federal Court, High Court, Family Court, tribunals, and more.">
 <link rel="icon" type="image/png" href="https://i.imgur.com/ADGaqk0.png">
-<link rel="stylesheet" href="styles.css?v=20261201">
+<link rel="stylesheet" href="styles.css?v=20261210">
 <style>
   .two-col {
     display: grid;
@@ -211,12 +211,14 @@
 </nav>
 
 <main class="page">
-  <h1>Landmark legal cases</h1>
-  <p class="lead" id="lead">
-    Legal matters in Australia that have shaped — or tested — the rights of
-    LGBTIQ+ people. Civil vilification, discrimination, family law,
-    immigration, constitutional challenges and more.
-  </p>
+  <div class="hero">
+    <h1>Landmark legal cases</h1>
+    <p class="lead" id="lead">
+      Legal matters in Australia that have shaped — or tested — the rights of
+      LGBTIQ+ people. Civil vilification, discrimination, family law,
+      immigration, constitutional challenges and more.
+    </p>
+  </div>
 
   <div class="lead-note">
     This page sits alongside the incidents on the <a href="map.html">map</a>
@@ -300,7 +302,7 @@
   <span><a href="map.html">Map</a> · <a href="stats.html">Statistics</a> · <a href="about.html">About</a></span>
 </footer>
 
-<script src="vendor/papaparse.min.js?v=20261201"></script>
+<script src="vendor/papaparse.min.js?v=20261210"></script>
 <script>
   const CASE_TYPE_LABEL = {
     family_law: "Family law",
@@ -349,7 +351,7 @@
   function shortCourt(c) { return COURT_SHORT[c] || c; }
 
   async function load() {
-    const res = await fetch("data/legal_cases.csv?v=20261201");
+    const res = await fetch("data/legal_cases.csv?v=20261210");
     const text = await res.text();
     const rows = Papa.parse(text, { header: true, skipEmptyLines: true }).data;
 
