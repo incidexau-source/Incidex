@@ -1,0 +1,5 @@
+{
+  "seen_urls": [],
+  "last_run": null,
+  "_schema": "Append-only URL cache for scripts/weekly_discovery.py. The job appends every URL it classifies (ingested OR reviewed OR skipped) so it never re-processes the same article. Capped at 5000 most-recent."
+}

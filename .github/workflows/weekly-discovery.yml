@@ -1,0 +1,47 @@
+name: Weekly discovery
+
+# Runs every Thursday at 06:00 AEDT (= Wednesday 19:00 UTC during DST,
+# which Australia observes Oct–Apr). The job also accepts manual
+# triggering via workflow_dispatch so the maintainer can run it on
+# demand.
+
+on:
+  schedule:
+    - cron: '0 19 * * 3'   # Wed 19:00 UTC = Thu 06:00 AEDT
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run — classify + open issues but do not commit anything'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write      # push ingested incidents to main
+  issues: write        # open issues for below-threshold candidates
+
+concurrency:
+  group: weekly-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install deps
+        run: pip install anthropic feedparser requests trafilatura
+
+      - name: Run discovery
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN:      ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN:           ${{ github.event.inputs.dry_run }}
+        run: python3 scripts/weekly_discovery.py

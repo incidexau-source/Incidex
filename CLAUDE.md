@@ -103,3 +103,25 @@ Full rules in `SCHEMA.md` and `about.html#what-counts`.
   PR. For now, if you need a specialised workflow, just ask directly.
 - The deploy credential for Vercel and the GitHub PAT for `api/report.js` live
   in the Vercel project environment variables, not in this repo.
+
+## Weekly discovery automation
+
+`.github/workflows/weekly-discovery.yml` runs every Thursday at 06:00 AEDT
+and can be triggered manually from the Actions tab. See
+`scripts/discovery/README.md` for the full flow. Summary:
+
+- Fetches RSS from Star Observer, QNews, OUTinPerth, SBS Pride.
+- Grades each new article with Claude against the four 95%-confidence
+  conditions (scope, not-duplicate, mappable, reputable source).
+- ≥ 0.95 on all four → commits directly to `main` (new incident, or
+  patches an existing row if the article is a material update like a
+  sentencing / appeal outcome).
+- Below threshold → opens a GitHub issue for review.
+- Every URL seen is recorded in `data/discovery-cache.json` so nothing
+  is re-processed.
+
+Required repo secret: `ANTHROPIC_API_KEY`.
+
+The hook in `.claude/settings.json` is independently invoked by
+`scripts/weekly_discovery.py` as a pre-commit guard, so the schema
+contract still applies even when Claude Code isn't driving the edit.
